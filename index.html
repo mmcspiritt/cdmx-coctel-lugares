@@ -1,0 +1,802 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Revisión de Lugares · Cóctel Viernes 18 de Junio 2027 (CDMX)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+    color: var(--foreground, #141414);
+    line-height: 1.45;
+  }
+
+  /* Header & Progress */
+  .header {
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--border, #e2e2e6);
+  }
+  .h-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .kicker {
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted-foreground, #6b6b76);
+    font-weight: 700;
+  }
+  .title {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 23px;
+    font-weight: 600;
+    margin-top: 2px;
+  }
+  .sub {
+    font-size: 12.5px;
+    color: var(--muted-foreground, #6b6b76);
+    margin-top: 2px;
+  }
+
+  .progress-wrap {
+    height: 6px;
+    background: var(--secondary, #e8e8ee);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: #16a34a;
+    width: 0%;
+    transition: width 0.25s ease;
+  }
+
+  /* Tabs & Filters */
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .tab {
+    background: var(--secondary, #f1f1f4);
+    color: var(--foreground, #141414);
+    border: 1px solid var(--border, #e2e2e6);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .tab.active {
+    background: var(--primary, #2563eb);
+    color: var(--primary-foreground, #fff);
+    border-color: transparent;
+  }
+  .tab.t-approve.active { background: #16a34a; color: #fff; }
+  .tab.t-maybe.active { background: #d97706; color: #fff; }
+  .tab.t-deny.active { background: #dc2626; color: #fff; }
+  .tab.t-export { background: #111827; color: #fff; border-color: transparent; }
+
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .sel, .search {
+    background: var(--card, #fff);
+    color: var(--foreground, #141414);
+    border: 1px solid var(--border, #e2e2e6);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .search { flex: 1; min-width: 170px; }
+  .chk-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 600;
+    background: var(--secondary, #f1f1f4);
+    padding: 5px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    border: 1px solid var(--border, #e2e2e6);
+  }
+
+  /* QUEUE REVIEW CARD */
+  .review-card {
+    background: var(--card, #ffffff);
+    color: var(--card-foreground, #141414);
+    border: 1px solid var(--border, #e2e2e6);
+    border-radius: 16px;
+    padding: 18px;
+  }
+  .rc-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .rc-kicker {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 700;
+    color: var(--primary, #2563eb);
+  }
+  .rc-name {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1.15;
+    margin-top: 2px;
+  }
+  .rc-loc {
+    font-size: 13px;
+    color: var(--muted-foreground, #6b6b76);
+    margin-top: 2px;
+  }
+  .rc-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    justify-content: flex-end;
+  }
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: var(--secondary, #f1f1f4);
+    border: 1px solid var(--border, #e2e2e6);
+  }
+  .badge.ok { color: #16a34a; border-color: rgba(22,163,74,0.35); }
+  .badge.warn { color: #d97706; border-color: rgba(217,119,6,0.35); }
+
+  /* BIG PHOTOS */
+  .spread {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .pcard {
+    position: relative;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--secondary, #f1f1f4);
+    border: 1px solid var(--border, #e2e2e6);
+    cursor: zoom-in;
+  }
+  .pcard.hero { grid-column: 1 / -1; }
+  .pcard.hero img { width: 100%; height: 390px; object-fit: cover; display: block; }
+  .pcard.solo { grid-column: 1 / -1; }
+  .pcard.solo img { width: 100%; height: 430px; object-fit: cover; display: block; }
+  .pcard img { width: 100%; height: 240px; object-fit: cover; display: block; }
+  .pcap {
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    background: rgba(10, 10, 14, 0.84);
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 4px 9px;
+    border-radius: 999px;
+  }
+
+  .no-photo-box {
+    background: var(--secondary, #f1f1f4);
+    border: 1px dashed var(--border, #c8c8d0);
+    border-radius: 12px;
+    padding: 28px 16px;
+    text-align: center;
+    margin-bottom: 14px;
+  }
+  .no-photo-box p { font-size: 13px; color: var(--muted-foreground, #6b6b76); margin-bottom: 12px; }
+
+  .rc-pitch {
+    font-size: 14.5px;
+    line-height: 1.55;
+    margin-bottom: 12px;
+  }
+  .rc-facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .fact {
+    background: var(--secondary, #f1f1f4);
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+  }
+  .fact b {
+    display: block;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted-foreground, #6b6b76);
+    margin-bottom: 2px;
+  }
+
+  .ext-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .ext-btn {
+    text-decoration: none;
+    background: var(--secondary, #f1f1f4);
+    color: var(--foreground, #141414);
+    border: 1px solid var(--border, #e2e2e6);
+    border-radius: 8px;
+    padding: 6px 11px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .ext-btn:hover { opacity: 0.82; }
+
+  .note-input {
+    width: 100%;
+    background: var(--background, #fff);
+    color: var(--foreground, #141414);
+    border: 1px solid var(--border, #e2e2e6);
+    border-radius: 9px;
+    padding: 9px 12px;
+    font-size: 13px;
+    margin-bottom: 14px;
+  }
+
+  /* BIG DECISION BUTTONS */
+  .decision-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.3fr;
+    gap: 10px;
+  }
+  .dbtn {
+    border: none;
+    border-radius: 12px;
+    padding: 14px 12px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.1s ease, opacity 0.15s;
+  }
+  .dbtn:active { transform: scale(0.98); }
+  .dbtn:hover { opacity: 0.92; }
+  .dbtn.deny { background: #dc2626; color: #fff; }
+  .dbtn.maybe { background: #d97706; color: #fff; }
+  .dbtn.approve { background: #16a34a; color: #fff; }
+
+  .queue-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 10px;
+    font-size: 11.5px;
+    color: var(--muted-foreground, #6b6b76);
+  }
+  .link-btn {
+    background: none;
+    border: none;
+    color: var(--primary, #2563eb);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  /* LIST VIEW (Approved / Maybe / Denied) */
+  .list-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .lcard {
+    background: var(--card, #fff);
+    border: 1px solid var(--border, #e2e2e6);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .lcard img { width: 100%; height: 155px; object-fit: cover; display: block; }
+  .lbody { padding: 11px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; justify-content: space-between; }
+  .lname { font-family: Georgia, serif; font-size: 16px; font-weight: 600; }
+  .lsub { font-size: 11.5px; color: var(--muted-foreground, #6b6b76); }
+  .lnote { font-size: 11.5px; background: var(--secondary, #f1f1f4); padding: 5px 8px; border-radius: 6px; font-style: italic; }
+  .lactions { display: flex; gap: 5px; flex-wrap: wrap; padding-top: 6px; border-top: 1px solid var(--border, #e2e2e6); }
+  .sbtn {
+    background: var(--secondary, #f1f1f4);
+    color: var(--foreground, #141414);
+    border: 1px solid var(--border, #e2e2e6);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* EXPORT / ASSISTANT HANDOFF VIEW */
+  .export-box {
+    background: var(--card, #fff);
+    border: 1px solid var(--border, #e2e2e6);
+    border-radius: 14px;
+    padding: 18px;
+  }
+  .export-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 14px 0 18px;
+  }
+  .ebtn {
+    border: none;
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    text-align: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .ebtn.wa { background: #16a34a; color: #fff; }
+  .ebtn.mail { background: #2563eb; color: #fff; }
+  .ebtn.json { background: #111827; color: #fff; }
+  .ebtn.csv { background: var(--secondary, #f1f1f4); color: var(--foreground, #141414); border: 1px solid var(--border, #e2e2e6); }
+
+  .json-pre {
+    background: var(--code-background, #11141b);
+    color: #e5e7eb;
+    padding: 12px;
+    border-radius: 10px;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 11px;
+    max-height: 300px;
+    overflow: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .lb { display: none; position: fixed; inset: 0; z-index: 999; background: rgba(8,8,12,0.94); padding: 20px; align-items: center; justify-content: center; flex-direction: column; gap: 10px; cursor: zoom-out; }
+  .lb.open { display: flex; }
+  .lb img { max-width: 96%; max-height: 86%; border-radius: 10px; object-fit: contain; }
+  .lb-cap { color: #f4f4f6; font-size: 13px; font-weight: 600; }
+  .toast { position: fixed; bottom: 16px; right: 16px; background: #16a34a; color: #fff; padding: 10px 15px; border-radius: 8px; font-size: 12.5px; font-weight: 600; display: none; z-index: 1000; }
+
+  @media (max-width: 560px) {
+    .spread, .rc-facts, .list-grid, .export-actions { grid-template-columns: 1fr; }
+    .decision-row { grid-template-columns: 1fr 1fr; }
+    .dbtn.approve { grid-column: 1 / -1; }
+    .pcard.hero img, .pcard.solo img { height: 250px; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="h-top">
+      <div>
+        <div class="kicker">Cóctel de Bienvenida · Viernes 18 de Junio 2027 · 7:00–10:30 pm · ~80 personas</div>
+        <div class="title">Selección de Lugares en CDMX</div>
+        <div class="sub">Aprueba o descarta cada lugar para sacarlo de la fila. Al terminar, envía la lista final a nuestra asistente.</div>
+      </div>
+    </div>
+
+    <div class="progress-wrap"><div class="progress-fill" id="progFill"></div></div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="queue">Por revisar (<span id="cQueue">0</span>)</button>
+      <button class="tab t-approve" data-tab="approve">✓ Aprobados (<span id="cApprove">0</span>)</button>
+      <button class="tab t-maybe" data-tab="maybe">? Tal vez (<span id="cMaybe">0</span>)</button>
+      <button class="tab t-deny" data-tab="deny">✕ Descartados (<span id="cDeny">0</span>)</button>
+      <button class="tab t-export" data-tab="export">📤 Enviar a asistente</button>
+    </div>
+
+    <div class="filter-bar" id="filterBar">
+      <input type="text" class="search" id="searchBox" placeholder="Buscar por nombre, colonia, vibra..." />
+      <select class="sel" id="catSel">
+        <option value="all">Todas las categorías (100)</option>
+        <option value="club">Clubs / Bares / Speakeasies (22)</option>
+        <option value="rooftop">Rooftops / Hoteles de Diseño (18)</option>
+        <option value="maison">Maisons / Casonas (28)</option>
+        <option value="restaurant">Restaurantes / Salones (16)</option>
+        <option value="museum">Museos / Galerías / Claustros (16)</option>
+      </select>
+      <select class="sel" id="hoodSel">
+        <option value="all">Todas las colonias</option>
+        <option value="Roma">Roma</option>
+        <option value="Juárez">Juárez</option>
+        <option value="Condesa">Condesa</option>
+        <option value="Cuauhtémoc">Cuauhtémoc</option>
+        <option value="Polanco">Polanco</option>
+        <option value="Centro">Centro Histórico</option>
+        <option value="San Miguel Chap.">San Miguel Chapultepec</option>
+        <option value="Lomas">Lomas</option>
+        <option value="San Ángel">San Ángel</option>
+        <option value="Coyoacán">Coyoacán</option>
+        <option value="Pedregal">Pedregal</option>
+        <option value="Sta. María la Ribera">Santa María la Ribera</option>
+        <option value="Chapultepec">Chapultepec</option>
+      </select>
+      <label class="chk-pill"><input type="checkbox" id="only80" /> Solo 80+ de pie</label>
+      <label class="chk-pill"><input type="checkbox" id="onlyPhotos" checked /> Solo con fotos (41)</label>
+    </div>
+  </div>
+
+  <div id="main"></div>
+
+  <div class="lb" id="lb" onclick="this.classList.remove('open')">
+    <img id="lb-img" src="" alt="" />
+    <div class="lb-cap" id="lb-cap"></div>
+  </div>
+  <div class="toast" id="toast">Listo</div>
+
+<script>
+const EVENT_INFO = {
+  evento: "Reunión privada tipo cóctel (viernes previo a boda en Palacio Metropolitano)",
+  fecha: "Viernes 18 de junio de 2027",
+  horario: "7:00 pm a 10:30 pm (flexibles)",
+  invitados: 80,
+  formato: "Barra libre (nivel estándar, cocteles clásicos y de la casa) + bocadillos / canapés",
+  nota_importante: "Cotizar como 'reunión privada' (sin mencionar boda) para evitar sobrecargos automáticos.",
+  plantilla_correo: "Hola equipo de [LUGAR], estamos organizando una reunión privada tipo cóctel el viernes 18 de junio de 2027 para unas 80 personas, idealmente de 7:00 a 10:30 pm (somos flexibles). Buscamos un área privada o cierre exclusivo con barra libre (nivel estándar, cocteles clásicos) y bocadillos. ¿Nos podrían confirmar disponibilidad y cotización aproximada (renta/consumo mínimo, qué incluye y horarios)? ¡Muchas gracias!"
+};
+
+const VENUES = [{"id": "ruido", "cat": "club", "hood": "Juárez", "fit80": true, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Ideal para 80", "score": "9.03", "name": "RUIDO Bar", "loc": "Havre 42, Juárez", "vibe": "Moody vinyl club + gastrobar", "spend": "~$1,000+ MXN/pp + buyout min", "contact": "+52 55 1313 8186 · @ruido_bar", "pitch": "Favorito #1 del consejo. Iluminación roja ambiental, techos abovedados de doble altura, vinilos, escultura de robot y excelente cocina de gastrobar. Abre a las 6 pm los viernes: ideal para cerrar el mezzanine o el salón principal de 7 a 10:30 pm antes de que llegue la fiesta nocturna.", "photos": [{"url": "https://media.timeout.com/images/106425716/image.jpg", "cap": "Salón principal y mezzanine"}, {"url": "https://i0.wp.com/hotbook.mx/wp-content/uploads/2026/08/pr-ruido-1.jpg", "cap": "Interior e iluminación"}, {"url": "https://img.chilango.com/cdn-cgi/image/width=1200,height=675,quality=75,format=auto,onerror=redirect/2026/06/ruido-portada.jpg", "cap": "Pared de vinilos y cabina DJ"}], "catLabel": "Club / Bar / Speakeasy"}, {"id": "prunes", "cat": "club", "hood": "Roma", "fit80": true, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Ideal para 80", "score": "8.58", "name": "Casa Prunes", "loc": "Chihuahua 78, Roma Norte", "vibe": "1916 Art Nouveau mansion + speakeasy", "spend": "~$800–$1,200 MXN/pp avg", "contact": "+52 55 4894 8933 · @casaprunes", "pitch": "Favorito #2 del consejo. Casona Art Nouveau de 1916 convertida en uno de los mejores bares de coctelería zero-waste de la CDMX. Combina patio con techo retráctil, barra principal, speakeasy oculto y salón de puros sin necesidad de producción externa.", "photos": [{"url": "https://foodandpleasure.com/wp-content/uploads/2022/11/casa-prunes-bar-de-puros-y-drinks-4.jpg", "cap": "Patio & Retractable Roof"}, {"url": "https://foodandpleasure.com/wp-content/uploads/2022/11/casa-prunes-bar-de-puros-y-drinks-3.jpg", "cap": "Speakeasy y salón privado"}, {"url": "https://foodandpleasure.com/wp-content/uploads/2022/11/casa-prunes-bar-de-puros-y-drinks-6.jpg", "cap": "Barra y salón principal"}, {"url": "https://foodandpleasure.com/wp-content/uploads/2022/11/casa-prunes-bar-de-puros-y-drinks-8.jpg", "cap": "Fachada Art Nouveau 1916"}], "catLabel": "Club / Bar / Speakeasy"}, {"id": "amici", "cat": "club", "hood": "Juárez", "fit80": true, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "100 de pie Patio", "score": "8.55", "name": "Bar Amici / Piazza Pasticcio", "loc": "Praga 33, Juárez", "vibe": "1950s Italian velvet salon + courtyard", "spend": "Consumo mínimo a cotizar", "contact": "+52 56 3857 9996 · @bar.amici", "pitch": "El más cercano a la vibra de El Desconocido. Casona de los años 30 en la Juárez inspirada en la Roma de los años 50, con cortinas de terciopelo vino y gabinetes rojos arriba, más el patio de Piazza Pasticcio abajo (hasta 100 de pie).", "photos": [{"url": "https://foodandpleasure.com/wp-content/uploads/2026/08/bar-amici2.jpg", "cap": "Salón principal Bar Amici"}, {"url": "https://foodandpleasure.com/wp-content/uploads/2025/09/piazza-pasticcio-foto-piazzapasticcio-2-1.jpg", "cap": "1930s Patio Exterior"}, {"url": "https://foodandpleasure.com/wp-content/uploads/2026/08/bar-amici1.jpg", "cap": "Gabinetes de terciopelo y salones"}, {"url": "https://foodandpleasure.com/wp-content/uploads/2026/08/bar-amici3.jpg", "cap": "Salón superior e iluminación"}], "catLabel": "Club / Bar / Speakeasy"}, {"id": "mimi", "cat": "club", "hood": "Cuauhtémoc", "fit80": true, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "222 m² · Fácil 80", "score": "8.50", "name": "Mimí Disco", "loc": "Reforma 333 Piso 8, Cuauhtémoc", "vibe": "Secret 70s audiophile disco", "spend": "Cotización de cierre privado", "contact": "hola@mimidisco.com · @mimi_discoteque", "pitch": "La mejor sorpresa para invitados de fuera. 222 m² de madera estilo años 70, sonido Hi-Fi de Devon Ojas y una ventana secreta detrás de la cabina del DJ viendo directo al Ángel de la Independencia. Confirmar apertura desde las 7 pm y bocadillos.", "photos": [{"url": "https://mexicoestademoda.com/wp-content/uploads/2026/06/Mexico-esta-de-moda-mimi-disco.jpg", "cap": "Cabina DJ y ventana al Ángel"}, {"url": "https://images.cdmx365.com/venues/mimi/1.jpg", "cap": "Piso 8 y vista a Reforma"}, {"url": "https://images.cdmx365.com/venues/mimi/2.jpg", "cap": "Vista nocturna a Reforma"}, {"url": "https://images.cdmx365.com/venues/mimi/3.jpg", "cap": "Pista e iluminación"}], "catLabel": "Club / Bar / Speakeasy"}, {"id": "minos", "cat": "club", "hood": "Cuauhtémoc", "fit80": true, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Hotel Volga · Fácil 80", "score": "Hot", "name": "Minos Sound Room (Hotel Volga)", "loc": "Río Volga 105, Cuauhtémoc", "vibe": "Subterranean Hi-Fi speakeasy in luxury hotel", "spend": "Custom hotel buyout", "contact": "hotelvolga.mx · +52 55 5525 1000", "pitch": "Directamente en la línea de El Desconocido: listening bar y speakeasy subterráneo de vinilos dentro del hotel de diseño Hotel Volga, con atrio monumental y terraza.", "photos": [{"url": "https://www.hotelvolga.mx/cdn/01M0T25AWXAV45PTM1AD9KMTB8/renditions/01M75ZT3E7PQVS7ZDHP9WWEK8M/md.webp", "cap": "Hotel Volga Architecture & Atrium"}], "catLabel": "Club / Bar / Speakeasy"}, {"id": "soho", "cat": "club", "hood": "Juárez", "fit80": false, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Vinyl Bar 75 · Requiere socio", "score": "7.05", "name": "Soho House Mexico City", "loc": "Versalles 28, Juárez", "vibe": "Baroque private members club", "spend": "Cotización solo por socio", "contact": "Portal de socios · sohohouse.com", "pitch": "Casona barroca restaurada en la Juárez con Pool House tipo invernadero, Drawing Room y Vinyl Bar subterráneo (75 de pie). Requiere socio para reservar y permiso especial para fotos.", "photos": [{"url": "https://media.fastly.sohohousedigital.com/f_auto,q_auto,fl_progressive:steep,w_1200/t_dc_base/sitecore-prod/images/dotcom-sites/house-pages/mexico/new-august/01_cdmx_pool_house.png", "cap": "Pool House e invernadero"}, {"url": "https://media.fastly.sohohousedigital.com/f_auto,q_auto,fl_progressive:steep,w_1200/t_dc_base/sitecore-prod/images/dotcom-sites/house-pages/mexico/new-august/01_cdmx_vinyl_bar.png", "cap": "Vinyl Bar subterráneo"}, {"url": "https://media.fastly.sohohousedigital.com/f_auto,q_auto,fl_progressive:steep,w_1200/t_dc_base/sitecore-prod/images/dotcom-sites/house-pages/mexico/new-august/01_cdmx_drawing_room.png", "cap": "Drawing Room de terciopelo"}, {"url": "https://media.fastly.sohohousedigital.com/f_auto,q_auto,fl_progressive:steep,w_1200/t_dc_base/sitecore-prod/images/dotcom-sites/house-pages/mexico/new-august/01_cdmx_casa_bar.png", "cap": "Casa Bar"}], "catLabel": "Club / Bar / Speakeasy"}, {"id": "depto", "cat": "club", "hood": "Roma", "fit80": true, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Fácil 80–150 de pie", "score": "Club", "name": "Departamento", "loc": "Álvaro Obregón 154, Roma Norte", "vibe": "Retro 70s apartment club + terrace", "spend": "Cierre temprano (7–10:30 pm) a cotizar", "contact": "+52 55 5207 2033 · @departamento_studio", "pitch": "Clásico club multinivel en la Roma Norte con estética de departamento setentero y terraza al aire libre. Fácilmente caben 80–150 de pie para un cierre temprano de 7 a 10:30 pm.", "photos": [{"url": "https://images.cdmx365.com/venues/departamento/1.jpg", "cap": "Main Club & Warm Bar Lounge"}], "catLabel": "Club / Bar / Speakeasy"}, {"id": "oriente", "cat": "club", "hood": "Roma", "fit80": true, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Fácil 80+ (3 Levels)", "score": "Club", "name": "Bar Oriente", "loc": "Durango 181, Roma Norte", "vibe": "Tokyo neon club + izakaya + karaoke", "spend": "Custom floor or full buyout", "contact": "+52 55 5207 0144 · @bar.oriente", "pitch": "Tres niveles inspirados en Tokio por Grupo Sicario: club de escucha, barra izakaya japonesa y cuartos privados de karaoke con neón. Gran contraste con el Palacio Metropolitano.", "photos": [{"url": "https://images.cdmx365.com/venues/bar-oriente/1.jpg", "cap": "Durango 181 Night Facade"}, {"url": "https://i2.wp.com/hotbook.mx/wp-content/uploads/2020/01/bares-para-una-noche-distinta-portada.jpeg", "cap": "Moody Club & Bar Atmosphere"}], "catLabel": "Club / Bar / Speakeasy"}, {"id": "looloo", "cat": "club", "hood": "Juárez", "fit80": true, "vibeMatch": false, "turnkey": "Llave en mano", "fitText": "Fácil 80–200+ de pie", "score": "Club", "name": "LooLoo Studio", "loc": "Londres 195, Juárez", "vibe": "LED-architectural electronic club", "spend": "Cierre temprano (7–10:30 pm) a cotizar", "contact": "+52 56 1698 0964 (Events WA) · wearelooloo.com", "pitch": "Club de música electrónica con diseño arquitectónico de iluminación LED y gran sonido. Al llenarse después de medianoche, un cierre privado de 7 a 10:30 pm funciona perfecto.", "photos": [{"url": "https://images.cdmx365.com/venues/looloo-studio/1.jpg", "cap": "Neon Architectural Entrance"}], "catLabel": "Club / Bar / Speakeasy"}, {"id": "mnroy", "cat": "club", "hood": "Roma", "fit80": true, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Fácil 80+ (Club Room)", "score": "7.33", "name": "M.N. Roy", "loc": "Mérida 186, Roma Norte", "vibe": "Brutalist wood-pyramid private club", "spend": "Cierre temprano a cotizar (nivel alto)", "contact": "info@mnroyclub.com · +52 55 3623 5156", "pitch": "Puerta sin letrero en una casona porfiriana que esconde una pirámide de madera de doble altura (Chic by Accident) y sonido espectacular. Confirmar tarifa de apertura temprana a las 7 pm.", "photos": [{"url": "https://www.cdmx365.com/storage/uploads/2026/06/29/mn-roy-club-cdmx-01KWBEES8S3T35K6K0SYZ582YC.jpg", "cap": "Double-Height Wood Pyramid & Bar"}], "catLabel": "Club / Bar / Speakeasy"}, {"id": "rayo", "cat": "club", "hood": "Roma", "fit80": false, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Confirmar aforo 80 de pie", "score": "50 Best", "name": "Rayo Cocktail Bar", "loc": "Salamanca 85, Roma Norte", "vibe": "50 Best craft cocktail bar + terrace", "spend": "Consumo mínimo alto", "contact": "@rayocdmx · rayococktailbar.com", "pitch": "North America's 50 Best Bars honoree entered via a vintage elevator inside a Porfirian house, opening to a glowing bar and lush glass-walled terrace.", "photos": [{"url": "https://foodandpleasure.com/wp-content/uploads/2022/02/rayocdmx.jpg", "cap": "Main Bar & Glass-Walled Terrace"}, {"url": "https://foodandpleasure.com/wp-content/uploads/2022/02/rayocdmx3.jpg", "cap": "Terrace Lounge Seating"}], "catLabel": "Club / Bar / Speakeasy"}, {"id": "roca", "cat": "club", "hood": "Roma", "fit80": false, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Tight · Confirmar 80 Cap", "score": "8.20", "name": "Roca HiFi", "loc": "Álvaro Obregón 182, Roma Norte", "vibe": "Audiophile jazz kissa + terrace", "spend": "Consumo mínimo a cotizar", "contact": "+52 56 1122 7850 · @roca_hifi", "pitch": "Direct audiophile successor to El Desconocido (McIntosh amps, JBL Synthesis, Technics turntables) plus a Roma Norte terrace.", "photos": [{"url": "https://foodandpleasure.com/wp-content/uploads/2024/10/bares-de-musica-en-cdmx-roca-hi-bar.jpg", "cap": "Custom Wood Speakers & Listening Room"}], "catLabel": "Club / Bar / Speakeasy"}, {"id": "funk", "cat": "club", "hood": "Condesa", "fit80": true, "vibeMatch": false, "turnkey": "Llave en mano", "fitText": "Fácil 80–200 de pie", "score": "Club", "name": "Fünk Club", "loc": "Insurgentes Sur 377, Condesa", "vibe": "Underground design electronic club", "spend": "Cierre temprano (7–10:30 pm) a cotizar", "contact": "@funkclubcdmx · funkclub.mx", "pitch": "Sleek subterranean Condesa club with minimalist lighting and high-end sound—easy 7–10:30pm buyout before late-night hours.", "photos": [], "catLabel": "Club / Bar / Speakeasy"}, {"id": "cafedenadie", "cat": "club", "hood": "Roma", "fit80": true, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Patio + Bar ~80", "score": "50 Best", "name": "Café de Nadie", "loc": "Chihuahua 135, Roma Norte", "vibe": "Estridentista vinyl listening bar", "spend": "Consumo mínimo / cierre privado", "contact": "@cafedenadie.bar", "pitch": "World-class vinyl listening bar with red ambient lighting, warm wood, natural wines, and a breezy patio—huge cultural cred in Roma Norte.", "photos": [], "catLabel": "Club / Bar / Speakeasy"}, {"id": "limantour", "cat": "club", "hood": "Roma", "fit80": false, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Confirmar 80 (2 Floors)", "score": "50 Best", "name": "Licorería Limantour", "loc": "Álvaro Obregón 106, Roma Norte", "vibe": "World's 50 Best flagship cocktail bar", "spend": "High F&B buyout", "contact": "limantour.tv · @limantourmx", "pitch": "Perennial World's 50 Best Bar in a two-level Roma Norte space; iconic Art Deco bar and upstairs lounge.", "photos": [], "catLabel": "Club / Bar / Speakeasy"}, {"id": "handshake", "cat": "club", "hood": "Juárez", "fit80": false, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Tight (~60–70 Full 2-Flr)", "score": "#1 World", "name": "Handshake Speakeasy", "loc": "Amberes 65, Juárez", "vibe": "#1 World's 50 Best 1920s speakeasy", "spend": "Premium full buyout", "contact": "handshake.bar · @handshake_bar", "pitch": "Ranked #1 in the World's 50 Best Bars: black-lacquer & brass 1920s glamour across two levels. Tight for 80, but unmatched bragging rights.", "photos": [], "catLabel": "Club / Bar / Speakeasy"}, {"id": "hankypanky", "cat": "club", "hood": "Juárez", "fit80": false, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Tight (~50–60)", "score": "50 Best", "name": "Hanky Panky Cocktail Bar", "loc": "Turín 52, Juárez", "vibe": "Classic hidden speakeasy behind fonda", "spend": "Premium buyout", "contact": "hankypanky.mx · @hankypankydf", "pitch": "Original CDMX hidden speakeasy behind a secret kitchen door—dark, plush, impeccably hosted.", "photos": [], "catLabel": "Club / Bar / Speakeasy"}, {"id": "xaman", "cat": "club", "hood": "Juárez", "fit80": true, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Ideal para 80 (Subterranean)", "score": "Club", "name": "Xaman Bar", "loc": "Copenhague 6, Juárez", "vibe": "Moody shamanic underground lounge", "spend": "Consumo mínimo / cierre privado", "contact": "+52 55 5511 0396 · @xamanbar", "pitch": "Subterranean Juárez cocktail lounge with mid-century wood, dim amber light, and botanical Mexican mixology—very El Desconocido in mood.", "photos": [], "catLabel": "Club / Bar / Speakeasy"}, {"id": "parkerlenox", "cat": "club", "hood": "Juárez", "fit80": true, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Fácil 80+ (2 Rooms)", "score": "Club", "name": "Parker & Lenox", "loc": "Milán 14, Juárez", "vibe": "NY jazz club + hidden vinyl lounge", "spend": "Consumo mínimo a cotizar", "contact": "parkerandlenox.com · +52 55 5535 1621", "pitch": "Classic Juárez speakeasy-style jazz club & vinyl room behind a front diner—plush booths, live music stage, and easy 80-guest capacity.", "photos": [], "catLabel": "Club / Bar / Speakeasy"}, {"id": "tokoya", "cat": "club", "hood": "Polanco", "fit80": false, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Intimate (~45–60)", "score": "Speakeasy", "name": "Tokoya Nigiri & Speakeasy", "loc": "Campos Elíseos 218, Polanco", "vibe": "Hidden barbershop Japanese speakeasy", "spend": "Premium buyout", "contact": "@tokoya_cdmx", "pitch": "Disguised as a luxury barbershop inside Presidente InterContinental Polanco, opening to an ultra-chic Japanese cocktail & nigiri bar.", "photos": [], "catLabel": "Club / Bar / Speakeasy"}, {"id": "longstory", "cat": "club", "hood": "Juárez", "fit80": true, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Patio + Bar ~80", "score": "Bar", "name": "Long Story Short", "loc": "Florencia 51, Juárez", "vibe": "Vinyl, natural wine & craft cocktail bar", "spend": "Consumo mínimo a cotizar", "contact": "@longstoryshortmx", "pitch": "High-design Juárez bar with vinyl DJs, sleek lighting, and lively Friday crowd—great early-evening buyout candidate.", "photos": [], "catLabel": "Club / Bar / Speakeasy"}, {"id": "shhh", "cat": "club", "hood": "Condesa", "fit80": false, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Intimate Hi-Fi Rooms", "score": "6.88", "name": "Shhh (99 Records)", "loc": "Ámsterdam 62, Condesa / Á. Obregón 273", "vibe": "Custom horn-speaker jazz kissa", "spend": "Custom quote", "contact": "carlos@99-records.com · shhh.mx", "pitch": "From the 99 Records team—custom horn speakers and acoustic listening rooms in Condesa & Roma.", "photos": [], "catLabel": "Club / Bar / Speakeasy"}, {"id": "supra", "cat": "rooftop", "hood": "Roma", "fit80": true, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Fácil 80–200 de pie", "score": "Top Roof", "name": "Supra Roma", "loc": "Álvaro Obregón 151 Piso 14, Roma Norte", "vibe": "360° sunset rooftop club", "spend": "Custom F&B min / buyout", "contact": "@supraroma · supraroma.com", "pitch": "Rooftop en el piso 14 con vista 360° de la Roma Norte, vegetación colgante, gradas lounge, cabina de DJ y platillos mediterráneos/medio oriente. Cero fricción para 80 personas al atardecer.", "photos": [{"url": "https://foodandpleasure.com/wp-content/uploads/2021/09/supra-cdmx.jpg", "cap": "360° Terraza / Rooftop & Pergola Lounge"}, {"url": "https://foodandpleasure.com/wp-content/uploads/2021/09/supra-cdmx2.jpg", "cap": "Tiered Sunset Bleachers & Skyline"}, {"url": "https://foodandpleasure.com/wp-content/uploads/2021/09/supra-cdmx1.jpg", "cap": "Vertical Garden & Seating"}], "catLabel": "Rooftop / Hotel de Diseño"}, {"id": "balmori", "cat": "rooftop", "hood": "Roma", "fit80": true, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Fácil 80–150 (Rain-Proof)", "score": "Top Roof", "name": "Balmori Rooftop", "loc": "Zacatecas 139, Roma Norte", "vibe": "Retractable-roof urban garden bar", "spend": "Consumo mínimo / cierre privado", "contact": "+52 55 5264 1757 · balmoriroma.com", "pitch": "Rooftop arquitectónico con techo retráctil (a prueba de lluvia en junio), jardín colgante, barra de madera iluminada y coctelería de autor. Fácil para 80–150 personas.", "photos": [{"url": "https://www.e-architect.com/wp-content/uploads/2015/01/balmori-rooftop-bar-t220115-12-1.jpg", "cap": "Main Terraza / Rooftop Deck & Bar"}, {"url": "https://www.e-architect.com/wp-content/uploads/2015/01/balmori-rooftop-bar-t220115-7-1.jpg", "cap": "Techo retráctil y estructura de madera"}, {"url": "https://www.e-architect.com/wp-content/uploads/2015/01/balmori-rooftop-bar-t220115-2-1.jpg", "cap": "Terraza y vegetación"}, {"url": "https://www.e-architect.com/wp-content/uploads/2015/01/balmori-rooftop-bar-t220115-3-1.jpg", "cap": "Iluminación nocturna y lounge"}], "catLabel": "Rooftop / Hotel de Diseño"}, {"id": "condesadf", "cat": "rooftop", "hood": "Condesa", "fit80": true, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Fácil 80–120 (Terraza / Rooftop)", "score": "Design Icon", "name": "Hotel Condesa DF", "loc": "Av. Veracruz 102, Condesa", "vibe": "India Mahdavi design hotel + roof", "spend": "Cierre de terraza a cotizar", "contact": "+52 55 5241 2600 · condesadf.com", "pitch": "Ícono del diseño en la Condesa (1928) intervenido por India Mahdavi y Javier Sánchez. Famoso patio triangular y terraza frente a las copas de los árboles del Parque España.", "photos": [{"url": "https://cdn.mos.cms.futurecdn.net/RxgUF4gpa97wiDyoVWX2nD-1600-80.jpg", "cap": "Iconic Terraza / Rooftop Terrace Overlooking Parque España"}, {"url": "https://bridgesandballoons.com/Images/2019/03/Condesa-DF-at-11.19.34-818x584.jpg", "cap": "Central Triangular Patio"}, {"url": "https://hips.hearstapps.com/hmg-prod/images/rest2-1533222367.jpg", "cap": "Barra y salón principal"}, {"url": "https://bridgesandballoons.com/Images/2019/03/Condesa-DF-at-11.18.45-818x584.jpg", "cap": "Fachada neoclásica 1928"}], "catLabel": "Rooftop / Hotel de Diseño"}, {"id": "carlota", "cat": "rooftop", "hood": "Cuauhtémoc", "fit80": true, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Up to 120 (Alberca Bar)", "score": "Design Icon", "name": "Hotel Carlota", "loc": "Río Amazonas 73, Cuauhtémoc", "vibe": "Minimalist glass-pool courtyard", "spend": "Consumo mínimo / cierre privado", "contact": "gabriela@hotelcarlota.com · +52 55 5511 6300", "pitch": "Hotel de diseño urbano por Javier Sánchez alrededor de su emblemática alberca con muros de cristal (Alberca Bar), con capacidad cómoda para hasta 120 personas de pie.", "photos": [{"url": "https://hotelcarlota.mx/wp-content/uploads/2019/07/recepcion2.jpg", "cap": "Concrete Lobby Opening to Glass Pool Patio"}], "catLabel": "Rooftop / Hotel de Diseño"}, {"id": "circulo", "cat": "rooftop", "hood": "Centro", "fit80": true, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Fácil 80–150 (Roof + Patio)", "score": "Design Icon", "name": "Círculo Mexicano", "loc": "República de Guatemala 20, Centro Histórico", "vibe": "Grupo Habita rooftop facing Cathedral", "spend": "Cierre de terraza a cotizar", "contact": "circulomexicano.com · +52 55 5130 5130", "pitch": "Grupo Habita's sleek minimalist hotel in a 19th-century building right behind the Metropolitan Cathedral—breathtaking rooftop pool & terrace views.", "photos": [{"url": "https://www.circulomexicano.com/wp-content/uploads/2020/06/Press-2-min.jpg", "cap": "Terraza / Rooftop Terrace & Minimalist Architecture"}, {"url": "https://www.circulomexicano.com/wp-content/uploads/2020/06/Press-3-min.jpg", "cap": "Central Patio & Design"}], "catLabel": "Rooftop / Hotel de Diseño"}, {"id": "colima71", "cat": "rooftop", "hood": "Roma", "fit80": false, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Intimate Patio (~60)", "score": "Design Icon", "name": "Colima 71 Art Design Hotel", "loc": "Colima 71, Roma Norte", "vibe": "Alberto Kalach art design hotel", "spend": "Cotización de cierre privado", "contact": "colima71.com · +52 55 9262 7100", "pitch": "Architectural gem by Alberto Kalach with a soaring glass-roofed art courtyard and bespoke contemporary Mexican design.", "photos": [{"url": "https://www.colima71.com/images/og-image.webp", "cap": "Alberto Kalach Patio & Interior"}], "catLabel": "Rooftop / Hotel de Diseño"}, {"id": "brick", "cat": "rooftop", "hood": "Roma", "fit80": false, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Confirmar aforo 80 de pie", "score": "Boutique", "name": "Brick Hotel", "loc": "Orizaba 95, Roma Norte", "vibe": "1920s English-brick mansion hotel", "spend": "Custom terrace/bar buyout", "contact": "+52 55 9155 1510 · brickhotel.com.mx", "pitch": "1920s European yellow-brick mansion turned ultra-chic boutique hotel with hidden terraces, Cerrajero Bar, and curated art.", "photos": [{"url": "https://coolhuntermx.com/wp-content/uploads/2019/04/Brickhotel_Coolhuntermx-SS-8.jpg", "cap": "Interior Lounge & Architecture"}], "catLabel": "Rooftop / Hotel de Diseño"}, {"id": "toledo", "cat": "rooftop", "hood": "Juárez", "fit80": true, "vibeMatch": false, "turnkey": "Llave en mano", "fitText": "150–500 Cap · Fácil 80", "score": "Roof", "name": "Toledo Rooftop", "loc": "Toledo 39, Juárez", "vibe": "Reforma skyscraper skyline roof", "spend": "Custom F&B min / zone buyout", "contact": "+52 55 7465 9396 (WA) · toledorooftop.com", "pitch": "Lush Juárez rooftop facing Reforma's glass skyline. Huge 150–500 capacity makes a private 80-person sunset cocktail zone easy.", "photos": [{"url": "https://toledorooftop.com/wp-content/uploads/2024/08/unnamed.jpg", "cap": "Reforma Skyline Sunset View"}], "catLabel": "Rooftop / Hotel de Diseño"}, {"id": "cityzen", "cat": "rooftop", "hood": "Juárez", "fit80": true, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Fácil 80–150 (38th Floor)", "score": "Luxury", "name": "Cityzen Rooftop (Sofitel)", "loc": "Paseo de la Reforma 297 Piso 38, Juárez", "vibe": "38th-floor luxury sky bar over Ángel", "spend": "Consumo mínimo premium", "contact": "sofitel-mexico-city.com · +52 55 8660 0500", "pitch": "One of CDMX's most dramatic views: 38th-floor glass-walled sky terrace looking directly down at Paseo de la Reforma and the Ángel.", "photos": [], "catLabel": "Rooftop / Hotel de Diseño"}, {"id": "cabuya", "cat": "rooftop", "hood": "Condesa", "fit80": true, "vibeMatch": false, "turnkey": "Llave en mano", "fitText": "Fácil 80–150 (17th Floor)", "score": "Roof", "name": "Cabuya Rooftop (Andaz)", "loc": "Aguascalientes 158, Condesa", "vibe": "Tulum-chic luxury hotel rooftop", "spend": "Custom hotel F&B min", "contact": "andazmexicocitycondesa.com · +52 55 9177 0000", "pitch": "17th-floor rooftop at Andaz Condesa with panoramic park views, lush palms, pool deck, and coastal-Mexican bites & cocktails.", "photos": [], "catLabel": "Rooftop / Hotel de Diseño"}, {"id": "aleli", "cat": "rooftop", "hood": "Roma", "fit80": true, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Ideal para 80 (Garden Roof)", "score": "Roof", "name": "Alelí Rooftop", "loc": "Sinaloa 141, Roma Norte", "vibe": "Boho-chic botanical garden roof", "spend": "Consumo mínimo / cierre privado", "contact": "@alelirooftop · +52 55 5207 0050", "pitch": "Lush, plant-filled Roma Norte rooftop known for botanical cocktails, natural wines, and wood-fired bites—warm and effortless for 80.", "photos": [], "catLabel": "Rooftop / Hotel de Diseño"}, {"id": "mondrian", "cat": "rooftop", "hood": "Condesa", "fit80": true, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Fácil 80–200 (Skybar/Terrace)", "score": "Luxury", "name": "Mondrian Mexico City Condesa", "loc": "Aguascalientes 156, Condesa", "vibe": "High-design hotel terrace & bar", "spend": "Custom hotel F&B buyout", "contact": "mondrianhotels.com · +52 55 4161 0000", "pitch": "Ultra-sleek Condesa design hotel with multiple private cocktail spaces (The Flower Shop, La Terraza, Skybar) built for 80–200 guests.", "photos": [], "catLabel": "Rooftop / Hotel de Diseño"}, {"id": "downtown", "cat": "rooftop", "hood": "Centro", "fit80": true, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Fácil 80–150 (Roof + Patio)", "score": "Design Icon", "name": "Downtown Hotel (Grupo Habita)", "loc": "Isabel la Católica 30, Centro Histórico", "vibe": "17th-c. palace + modern pool roof", "spend": "Cierre de terraza a cotizar", "contact": "downtownmexico.com · +52 55 5130 6830", "pitch": "17th-century colonial palace turned Grupo Habita design hotel with a lively red-brick rooftop bar & pool overlooking Centro Histórico.", "photos": [], "catLabel": "Rooftop / Hotel de Diseño"}, {"id": "fourseasons", "cat": "rooftop", "hood": "Juárez", "fit80": true, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Fácil 80–150 (Patio/Bar)", "score": "50 Best", "name": "Four Seasons / Fifty Mils", "loc": "Paseo de la Reforma 500, Juárez", "vibe": "Iconic luxury garden courtyard + 50 Best bar", "spend": "Cotización hotel de lujo", "contact": "fourseasons.com/mexico · +52 55 5230 1818", "pitch": "Timeless Reforma luxury: lush European-style fountain courtyard paired with Fifty Mils, one of Mexico's most famous cocktail bars.", "photos": [], "catLabel": "Rooftop / Hotel de Diseño"}, {"id": "stregis", "cat": "rooftop", "hood": "Cuauhtémoc", "fit80": true, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Fácil 80–120 (King Cole Terrace)", "score": "Luxury", "name": "St. Regis — King Cole Bar", "loc": "Paseo de la Reforma 439, Cuauhtémoc", "vibe": "Glamorous terrace over Diana Fountain", "spend": "Cotización de lujo", "contact": "marriott.com · +52 55 5228 1818", "pitch": "Iconic 3rd-floor terrace overlooking Diana the Huntress fountain—classic black-tie-adjacent glamour with world-class cocktail service.", "photos": [], "catLabel": "Rooftop / Hotel de Diseño"}, {"id": "ritzcarlton", "cat": "rooftop", "hood": "Cuauhtémoc", "fit80": true, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Fácil 80–120 (38th Floor)", "score": "Luxury", "name": "Ritz-Carlton — Carlotta Sky Bar", "loc": "Paseo de la Reforma 509, Cuauhtémoc", "vibe": "38th-floor Chapultepec Park sky bar", "spend": "Cotización de lujo", "contact": "ritzcarlton.com · +52 55 3688 9000", "pitch": "Sweeping 38th-floor views straight over Chapultepec Castle and Park—ultra-upscale, dramatic sunset cocktail setting.", "photos": [], "catLabel": "Rooftop / Hotel de Diseño"}, {"id": "casapolanco", "cat": "rooftop", "hood": "Polanco", "fit80": false, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Intimate Luxury (~60)", "score": "Luxury", "name": "Casa Polanco", "loc": "Luis G. Urbina 84, Polanco", "vibe": "1940s neo-colonial mansion hotel", "spend": "Luxury buyout quote", "contact": "casapolanco.com · +52 55 9138 0840", "pitch": "Restored 1940s mansion overlooking Parque Lincoln—quiet-luxury Polanco elegance with library bar and garden terrace.", "photos": [], "catLabel": "Rooftop / Hotel de Diseño"}, {"id": "orchidhouse", "cat": "rooftop", "hood": "Polanco", "fit80": false, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Intimate (~60–80)", "score": "Boutique", "name": "Orchid House Polanco", "loc": "Campos Elíseos 103, Polanco", "vibe": "Restored Porfirian Polanco mansion", "spend": "Boutique buyout quote", "contact": "orchidhousehotels.com · +52 55 8995 6600", "pitch": "Intimate, lushly styled Polanco mansion hotel with central patio and refined cocktail hospitality.", "photos": [], "catLabel": "Rooftop / Hotel de Diseño"}, {"id": "casamargarita", "cat": "maison", "hood": "Roma", "fit80": true, "vibeMatch": true, "turnkey": "Semi llave en mano", "fitText": "Benchmark · Take the House", "score": "★ Loved", "name": "Casa Margarita", "loc": "Córdoba 87, Roma Norte", "vibe": "1903 Porfirian intellectual mansion", "spend": "Proyectos Públicos quote", "contact": "casamargaritamexico.com · publico@proyectospublicos.com", "pitch": "TU REFERENCIA PRINCIPAL: casona porfiriana de 1903 (Proyectos Públicos) con techos monumentales, vitrales emplomados, arte contemporáneo y patio central.", "photos": [], "catLabel": "Maison / Casona"}, {"id": "casonaroma", "cat": "maison", "hood": "Roma", "fit80": false, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Confirmar 80 (Roof ~60)", "score": "8.08", "name": "Casona Roma Norte", "loc": "Durango 280, Roma Norte", "vibe": "1923 pink Belle Époque + SOMMA roof", "spend": "Custom F&B / space quote", "contact": "info@casonaroma.com · +52 55 1117 8660", "pitch": "Casona Belle Époque rosa guayaba (1923) reconocida por la Guía Michelin, con barra principal iluminada, el wine & vinyl lounge SOMMA y speakeasy privado.", "photos": [{"url": "https://casonaroma.com/wp-content/uploads/2025/06/Casona_GaleriaExperience_1.jpg", "cap": "Barra y salón iluminado"}, {"url": "https://casonaroma.com/wp-content/uploads/2025/06/Casona_GaleriaDesign_0.jpg", "cap": "Salón de diseño histórico"}, {"url": "https://casonaroma.com/wp-content/uploads/2026/04/Somma_1.png", "cap": "SOMMA Wine & Vinyl"}, {"url": "https://casonaroma.com/wp-content/uploads/2025/06/Casona_GaleriaDesign_4.jpg", "cap": "Ventanales Belle Époque"}], "catLabel": "Maison / Casona"}, {"id": "jarana", "cat": "maison", "hood": "Roma", "fit80": true, "vibeMatch": true, "turnkey": "Lienzo en blanco", "fitText": "Ideal para 80 (Max 120)", "score": "7.90", "name": "Casa Jarana", "loc": "Durango 279, Roma Norte", "vibe": "Architectural jungle house", "spend": "~$60k–$63k MXN + IVA (Fri)", "contact": "info@casajarana.mx · +52 55 5456 5310 (WA)", "pitch": "Mejor casa completa en renta (diseñada por Casa Quieta): patio de doble altura lleno de vegetación, barra de cocina abierta, terrazas y audio Bose incluido. Viernes ~$60k–$63k MXN + IVA.", "photos": [{"url": "https://images.squarespace-cdn.com/content/v1/5bf5f94e12b13f3b27056e3b/1731986343068-AK5JFITTRABWDNYBFW45/Casa+Jarana-87.jpg", "cap": "Salón principal y cocina abierta"}, {"url": "https://images.squarespace-cdn.com/content/v1/5bf5f94e12b13f3b27056e3b/1731986335130-ELHFJ0LOBAA3VYDO4SZF/Casa+Jarana-18.jpg", "cap": "Fachada arquitectónica"}, {"url": "https://images.squarespace-cdn.com/content/v1/5bf5f94e12b13f3b27056e3b/1731986345496-NFULH9X4UWWMYOBD8U01/Casa+Jarana-102.jpg", "cap": "Puertas francesas y galería"}, {"url": "https://images.squarespace-cdn.com/content/v1/5bf5f94e12b13f3b27056e3b/1731986336547-D2PRN8A1JTMK674YXKIC/Casa+Jarana-23.jpg", "cap": "Salón superior"}], "catLabel": "Maison / Casona"}, {"id": "luc34", "cat": "maison", "hood": "Juárez", "fit80": true, "vibeMatch": true, "turnkey": "Semi llave en mano", "fitText": "800 m² · 150–200 de pie", "score": "7.40", "name": "Luc 34", "loc": "Lucerna 34, Juárez", "vibe": "French-Porfirian speakeasy casona", "spend": "Renta de espacio a cotizar", "contact": "lucerna34contact@gmail.com · +52 55 3233 1905", "pitch": "Casona porfiriana afrancesada de 800 m² adaptada específicamente para eventos privados: patio techado con cristal y plantas, escalinata de madera y salón speakeasy (150–200 de pie).", "photos": [{"url": "https://static.wixstatic.com/media/44c2e9_4eec4a2890d7455e99b46a99a1865eea~mv2.jpeg", "cap": "Glass-Roofed Main Patio & Greenery"}, {"url": "https://static.wixstatic.com/media/44c2e9_6c809ef7c5db46e29744478fc30dc2c5~mv2.jpeg", "cap": "Escalinata de madera y vestíbulo"}, {"url": "https://static.wixstatic.com/media/44c2e9_86705ea845154523a382e7b3205e9c45~mv2.jpeg", "cap": "Salón de ladrillo a la luz de velas"}], "catLabel": "Maison / Casona"}, {"id": "basalta", "cat": "maison", "hood": "Roma", "fit80": true, "vibeMatch": true, "turnkey": "Lienzo en blanco", "fitText": "Ideal para 80 (Up to 400)", "score": "7.28", "name": "Casa Basalta", "loc": "Colima 159, Roma Norte", "vibe": "Volcanic basalt & art gallery mansion", "spend": "Renta de espacio a cotizar", "contact": "contacto@basalta.mx · +52 55 7433 5695", "pitch": "Casona de 1910 intervenida con piedra basáltica, escaleras de mármol, cubo de luz y la galería MAIA Contemporary. Estética de inauguración de arte para 80 personas.", "photos": [{"url": "https://static1.squarespace.com/static/6a9b7a3eb09e341a72353bf3/t/6a9b8f2e1d5e817c64667f5f/1788579630144/facade-night.jpg", "cap": "Fachada iluminada de noche"}, {"url": "https://static1.squarespace.com/static/6a9b7a3eb09e341a72353bf3/t/6a9b9711f87e8e14912abcc2/1788581649981/light-cube.jpg", "cap": "Basalt Light-Cube Patio"}, {"url": "https://static1.squarespace.com/static/6a9b7a3eb09e341a72353bf3/t/6a9b9772ff2e6a271920468b/1788581746207/salon.jpg", "cap": "Salón principal con molduras"}, {"url": "https://static1.squarespace.com/static/6a9b7a3eb09e341a72353bf3/t/6a9b9789a6d4d62bb8fd9319/1788581769087/stair.jpg", "cap": "Escalera de mármol"}], "catLabel": "Maison / Casona"}, {"id": "prim", "cat": "maison", "hood": "Juárez", "fit80": true, "vibeMatch": true, "turnkey": "Lienzo en blanco", "fitText": "Fácil 80–450 (Sister to Margarita)", "score": "Icon", "name": "Proyecto Público Prim", "loc": "General Prim 30 & 32, Juárez", "vibe": "Iconic Porfirian ruin + Kalach greenhouse", "spend": "~$200k–$300k+ MXN", "contact": "publico@proyectospublicos.com · +52 55 2269 9549", "pitch": "Propiedad hermana de Casa Margarita (mismo equipo de Proyectos Públicos): patios porfirianos con estética de ruina y el icónico invernadero de Alberto Kalach. Nota: renta base alta (~$200k–$300k+ MXN).", "photos": [{"url": "https://images.adsttc.com/media/images/5d9d/14a6/284d/d133/de00/0072/large_jpg/_H3A8308.jpg", "cap": "Main Porfirian Patio"}, {"url": "https://images.adsttc.com/media/images/5d9d/14bf/284d/d176/f800/0117/large_jpg/_H3A8315.jpg", "cap": "Arcos restaurados y patio"}, {"url": "https://images.adsttc.com/media/images/5d9d/14dc/284d/d176/f800/0118/large_jpg/_H3A8319.jpg", "cap": "Invernadero de Alberto Kalach"}, {"url": "https://images.adsttc.com/media/images/5d9d/14fc/284d/d133/de00/0073/large_jpg/_H3A8357.jpg", "cap": "Galerías interiores históricas"}], "catLabel": "Maison / Casona"}, {"id": "casarosa", "cat": "maison", "hood": "Polanco", "fit80": true, "vibeMatch": true, "turnkey": "Lienzo en blanco", "fitText": "150 de pie (165 m² Garden)", "score": "Polanco", "name": "Casa Rosa Polanco", "loc": "Polanco IV Sección (by Masaryk)", "vibe": "1944 María Félix mansion by F. Serrano", "spend": "Renta de espacio a cotizar", "contact": "casarosapolanco.com", "pitch": "Antigua residencia de María Félix (1944, Arq. Francisco J. Serrano) a pasos de Masaryk, con jardín de 165 m² y salones ideales para cóctel de 80 a 150 personas.", "photos": [], "catLabel": "Maison / Casona"}, {"id": "castelar131", "cat": "maison", "hood": "Polanco", "fit80": true, "vibeMatch": true, "turnkey": "Lienzo en blanco", "fitText": "1,200 m² · Fácil 80+", "score": "Polanco", "name": "Castelar 131", "loc": "Emilio Castelar 131, Polanco", "vibe": "Former Spanish Embassy mansion", "spend": "Renta de espacio a cotizar", "contact": "castelar131.com.mx", "pitch": "INBAL-catalogued stately Polanco mansion (former Spanish Embassy) with grand balconies and 1,200 m² of upscale event spaces.", "photos": [{"url": "https://castelar131.com.mx/wp-content/uploads/2020/03/D4C6EF34C0AA-min-683x1024.jpg", "cap": "Grand Mansion Architecture"}], "catLabel": "Maison / Casona"}, {"id": "casaxipe", "cat": "maison", "hood": "Coyoacán", "fit80": true, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "50–120 (600 m² Garden)", "score": "Coyoacán", "name": "Casa Xipe (Los Danzantes)", "loc": "Coyoacán", "vibe": "Architectural house + 600 m² garden", "spend": "Turnkey Los Danzantes F&B", "contact": "casaxipe.mx", "pitch": "Discreta casa arquitectónica en Coyoacán con jardín de 600 m² y hospitalidad llave en mano de Grupo Los Danzantes (excelente mixología y gastronomía).", "photos": [{"url": "https://www.casaxipe.mx/wp-content/uploads/2024/10/eventos-sociales.jpg", "cap": "Garden & Cocktail Setup"}, {"url": "https://www.casaxipe.mx/wp-content/uploads/2024/10/eventos-bodas.jpg", "cap": "Evening Architecture & Lighting"}], "catLabel": "Maison / Casona"}, {"id": "ribera", "cat": "maison", "hood": "Sta. María la Ribera", "fit80": true, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Fácil 80+ (Roof + Club)", "score": "7.20", "name": "Casa Ribera", "loc": "Santa María la Ribera", "vibe": "1920s casona + red disco + roof", "spend": "~$550+ MXN/pp / custom min", "contact": "@casaribera · Resy", "pitch": "1920s Santa María la Ribera casona pairing an open-air sunset terrace with a moody red-lit chandelier disco/speakeasy room downstairs.", "photos": [{"url": "https://offloadmedia.feverup.com/cdmxsecreta.com/wp-content/uploads/2024/06/03123705/terraza-en-santa-maria-la-ribera.jpg", "cap": "Salón rojo tipo speakeasy / disco"}, {"url": "https://offloadmedia.feverup.com/cdmxsecreta.com/wp-content/uploads/2024/06/03142705/terraza-casa-ribera-restobar.jpg", "cap": "Terraza al aire libre"}], "catLabel": "Maison / Casona"}, {"id": "celeste", "cat": "maison", "hood": "Roma", "fit80": true, "vibeMatch": true, "turnkey": "Semi llave en mano", "fitText": "170 m² Basement · ~80", "score": "6.30", "name": "Maison Celeste", "loc": "Av. Yucatán 96, Roma Norte", "vibe": "Artful 19th-c. concept house", "spend": "Custom area or full buyout", "contact": "themaisonceleste@gmail.com · +52 55 2769 8415", "pitch": "19th-century Roma Norte concept mansion with an adaptable 170 m² octagonal basement and garden. Confirm hotel music/noise rules.", "photos": [{"url": "https://framerusercontent.com/assets/SGnTb7Lv0JYfGCVZyBgfeJ2qMNI.jpg", "cap": "Fachada mansión del siglo XIX"}, {"url": "https://framerusercontent.com/images/dWJH3IDp0W9umMorius9hSAdM.jpg", "cap": "Salón de techos altos"}, {"url": "https://framerusercontent.com/images/mUMpEUD4wXJYIZItn6jXniSUn7k.jpg", "cap": "Espacio interior"}], "catLabel": "Maison / Casona"}, {"id": "ignacia", "cat": "maison", "hood": "Roma", "fit80": false, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Intimate · Confirmar 80", "score": "Michelin Key", "name": "Ignacia Guest House", "loc": "Jalapa 208, Roma Norte", "vibe": "Michelin-Key Porfirian garden house", "spend": "Renta total del hotel boutique", "contact": "+52 55 2121 9744 · ignacia.mx", "pitch": "Michelin-Key 1913 Porfirian mansion celebrated for its lush private garden and vivid contemporary Mexican design.", "photos": [{"url": "https://images.squarespace-cdn.com/content/v1/5ae8ad2a45776ecf55589e4e/3978158e-4147-424c-bdcd-a300b6209b62/IgnaciaGH_0089.jpg", "cap": "Garden Patio & Architecture"}, {"url": "https://images.squarespace-cdn.com/content/v1/5ae8ad2a45776ecf55589e4e/1641589987615-3RPKUN244SZ2JVSWED4J/IgnaciaGH_0076.jpg", "cap": "Interior Design & Lounge"}, {"url": "https://images.squarespace-cdn.com/content/v1/5ae8ad2a45776ecf55589e4e/1642206280214-PNAG5FNV2F6RFHDBK3HO/IF-2.jpg", "cap": "Patio & Color Palette"}], "catLabel": "Maison / Casona"}, {"id": "tetetlan", "cat": "maison", "hood": "Pedregal", "fit80": true, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Fácil 80–120 (Barragán)", "score": "Barragán", "name": "Tetetlán / Casa Pedregal", "loc": "Av. Fuentes 180, Jardines del Pedregal", "vibe": "Luis Barragán modernist icon + cultural center", "spend": "Consumo mínimo / cierre privado", "contact": "tetetlan.com · +52 55 5568 1898", "pitch": "Antiguas caballerizas de Casa Pedregal de Luis Barragán: piedra volcánica, piso de cristal sobre lava, biblioteca, barra de vinilos y restaurante cultural.", "photos": [{"url": "https://i0.wp.com/tetetlan.com/wp-content/uploads/2024/03/link-bg.jpg", "cap": "Luis Barragán Modernist Architecture"}], "catLabel": "Maison / Casona"}, {"id": "torreblanca", "cat": "maison", "hood": "Roma", "fit80": true, "vibeMatch": false, "turnkey": "Lienzo en blanco", "fitText": "Garden up to 200 + Parking", "score": "5.83", "name": "Casa Torreblanca–Elías Calles", "loc": "Guadalajara 104, Roma Norte", "vibe": "1922 neo-Gothic castle & garden", "spend": "Renta de jardín institucional", "contact": "fapec@fapecft.org.mx · +52 55 5286 8339", "pitch": "1922 neo-Gothic castle mansion facing Parque España. Note: only the English garden rents out (up to 200 + 80-car parking; interior is an INBAL archive).", "photos": [{"url": "https://www.brinda.events/medios/venues/b9b39ef9-ec31-4d67-a399-f24912ab710e/fotos/a7717831-949f-5a57-8231-55d41111b6c9.webp", "cap": "Castillo neogótico 1922 y rejas"}], "catLabel": "Maison / Casona"}, {"id": "casaversalles", "cat": "maison", "hood": "Juárez", "fit80": true, "vibeMatch": false, "turnkey": "Lienzo en blanco", "fitText": "Up to 400 (Gran Salón)", "score": "4.90", "name": "Casa Versalles", "loc": "Versalles 113, Juárez", "vibe": "1906 neoclassical chandelier mansion", "spend": "~$25k–$55k+ MXN base", "contact": "contacto@casaversalles.org · +52 55 3408 2885", "pitch": "1906 neoclassical mansion with crystal-chandelier Gran Salón, Salón de los Murales, and patio. Note: similar formal vocabulary to Palacio Metropolitano.", "photos": [{"url": "https://cdn.prod.website-files.com/69dffdd10859db93f80d6b1d/69e6625e46f291eb7c94ed25_Hero%20image%20bg-p-1600.webp", "cap": "Neoclassical Gran Salón"}], "catLabel": "Maison / Casona"}, {"id": "casamilan", "cat": "maison", "hood": "Juárez", "fit80": true, "vibeMatch": true, "turnkey": "Lienzo en blanco", "fitText": "Fácil 80–180 (Patio)", "score": "6.05", "name": "Casa Milán", "loc": "Milán 41, Juárez", "vibe": "1909 French Louis XIII art mansion", "spend": "Custom gallery rental", "contact": "contacto@casamilan.com.mx · +52 55 1519 1214", "pitch": "1909 French-inspired mansion with central courtyard flanked by contemporary art galleries.", "photos": [], "catLabel": "Maison / Casona"}, {"id": "casacolima", "cat": "maison", "hood": "Roma", "fit80": true, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "120 de pie · In-House F&B", "score": "Turnkey", "name": "Casa Colima", "loc": "Colima 264, Roma Norte", "vibe": "Turnkey Porfirian Roma casona", "spend": "Turnkey per-person package", "contact": "casacolima@casacolima.com.mx · +52 55 5207 4122", "pitch": "Early-20th-century Porfirian mansion sized specifically for 120 standing cocktails with Distintivo H in-house bar & catering.", "photos": [], "catLabel": "Maison / Casona"}, {"id": "casalamm", "cat": "maison", "hood": "Roma", "fit80": true, "vibeMatch": true, "turnkey": "Semi llave en mano", "fitText": "Fácil 80–200 (Arch Patio)", "score": "Classic", "name": "Casa Lamm", "loc": "Álvaro Obregón 99, Roma Norte", "vibe": "1911 Porfirian cultural center & garden", "spend": "Custom venue + F&B", "contact": "casalamm.com.mx · +52 55 5525 3938", "pitch": "Landmark 1911 Porfirian mansion with arched central garden courtyard, art gallery, and fine ironwork.", "photos": [], "catLabel": "Maison / Casona"}, {"id": "casaquimera", "cat": "maison", "hood": "Roma", "fit80": true, "vibeMatch": true, "turnkey": "Lienzo en blanco", "fitText": "Fácil 80–200 (2 Floors)", "score": "Roma", "name": "Casa Quimera", "loc": "Orizaba 139, Roma Norte", "vibe": "Marble-columned eclectic mansion", "spend": "Renta de espacio a cotizar", "contact": "Orizaba 139, Roma Norte", "pitch": "Early-20th-century eclectic mansion with Greek marble columns, Art Deco fountain, and upstairs gallery—popular for brand & fashion cocktails.", "photos": [], "catLabel": "Maison / Casona"}, {"id": "medellin65", "cat": "maison", "hood": "Roma", "fit80": true, "vibeMatch": true, "turnkey": "Lienzo en blanco", "fitText": "10–300 Guests (Patio + Cellar)", "score": "6.35", "name": "Medellín 65", "loc": "Medellín 65, Roma Norte", "vibe": "Hidden-facade mansion + cellar", "spend": "From ~$60k MXN venue", "contact": "Bodas.com.mx / LinkedIn Medellín 65", "pitch": "Discreet Roma Norte facade opening to restored 20th-century courtyards and an atmospheric underground cellar.", "photos": [], "catLabel": "Maison / Casona"}, {"id": "lezard", "cat": "maison", "hood": "Condesa", "fit80": false, "vibeMatch": true, "turnkey": "Semi llave en mano", "fitText": "9-Suite Buyout (Tight for 80)", "score": "6.28", "name": "Maison Lézard", "loc": "Ámsterdam 155, Condesa", "vibe": "Porfirian 9-suite boutique refuge", "spend": "Full 9-suite buyout", "contact": "events@maisonlezard.mx · +52 55 3411 0050", "pitch": "Restored Porfirian Condesa mansion hotel & concept store with rooftop—best if wedding party stays in the 9 suites.", "photos": [{"url": "https://www.maisonlezard.mx/photos/Generales/ML-LeandroBulzzano1(1de1).jpg", "cap": "Porfirian Suites & Design"}], "catLabel": "Maison / Casona"}, {"id": "lavalise", "cat": "maison", "hood": "Roma", "fit80": false, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Ultra-Intimate (~40–50)", "score": "Icon", "name": "La Valise Mexico City", "loc": "Tonalá 53, Roma Norte", "vibe": "Ultra-curated 1920s French townhouse", "spend": "Luxury full-house buyout", "contact": "lavalise.com · +52 55 5286 9560", "pitch": "One of CDMX's most celebrated design townhouses—very intimate, best for smaller welcome drinks or VIP family stays.", "photos": [], "catLabel": "Maison / Casona"}, {"id": "octavia", "cat": "maison", "hood": "Condesa", "fit80": false, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Intimate Minimalist (~50)", "score": "Design", "name": "Octavia Casa", "loc": "Amatlán 126, Condesa", "vibe": "Warm minimalist architectural townhouse", "spend": "Renta de casa completa", "contact": "octaviacasa.com", "pitch": "Serene, Japandi-meets-Mexican minimalist design house in Condesa by PPAA Architects.", "photos": [], "catLabel": "Maison / Casona"}, {"id": "nima", "cat": "maison", "hood": "Roma", "fit80": false, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Intimate Terraza / Rooftop (~45)", "score": "Boutique", "name": "Nima Local House", "loc": "Colima 236, Roma Norte", "vibe": "1920s mansion + leafy terrace", "spend": "Boutique buyout", "contact": "nimalocalhouse.com · +52 55 6840 9974", "pitch": "Chic 4-suite 1920s Roma Norte house with a jewel-box leafy terrace—best for smaller groups.", "photos": [], "catLabel": "Maison / Casona"}, {"id": "casapani", "cat": "maison", "hood": "Cuauhtémoc", "fit80": false, "vibeMatch": true, "turnkey": "Semi llave en mano", "fitText": "Intimate (~50–60)", "score": "1962 Icon", "name": "Casa Pani", "loc": "Río Po 93, Cuauhtémoc", "vibe": "1962 Mario Pani modernist house + pool", "spend": "Renta de casa completa", "contact": "casapani.com", "pitch": "Mid-century architectural gem designed by Mario Pani in 1962 with a tranquil dipping-pool courtyard.", "photos": [], "catLabel": "Maison / Casona"}, {"id": "brocante", "cat": "maison", "hood": "Lomas", "fit80": true, "vibeMatch": true, "turnkey": "Semi llave en mano", "fitText": "Fácil 80–150 (Indoor/Outdoor)", "score": "Lomas", "name": "Brocante Terraza", "loc": "Lomas de Chapultepec", "vibe": "Upscale Lomas garden & covered terrace", "spend": "Custom event quote", "contact": "Brinda.events / Venueboard", "pitch": "Sophisticated Lomas de Chapultepec terrace venue with covered and open-air design zones sized cleanly for 80–150.", "photos": [], "catLabel": "Maison / Casona"}, {"id": "morales", "cat": "maison", "hood": "Polanco", "fit80": true, "vibeMatch": false, "turnkey": "Llave en mano", "fitText": "Fácil 80–200 (Private Salons)", "score": "Classic", "name": "Hacienda de los Morales", "loc": "Vázquez de Mella 525, Polanco", "vibe": "Historic colonial hacienda & gardens", "spend": "Turnkey F&B package", "contact": "haciendadelosmorales.com · +52 55 5283 3000", "pitch": "Polanco's legendary 16th-century colonial hacienda with private garden salons and effortless full-service hospitality.", "photos": [], "catLabel": "Maison / Casona"}, {"id": "casagilardi", "cat": "maison", "hood": "San Miguel Chap.", "fit80": false, "vibeMatch": true, "turnkey": "Lienzo en blanco", "fitText": "Ultra-Exclusive (~40)", "score": "Barragán", "name": "Casa Gilardi", "loc": "Gral. Antonio León 82, San Miguel Chapultepec", "vibe": "Luis Barragán's iconic pink/blue pool house", "spend": "Private architectural hire", "contact": "casagilardi.mx", "pitch": "Barragán's last masterpiece (1976)—jacaranda courtyard and indoor blue/red pool room. Strict preservation cap, unforgettable for an intimate VIP gathering.", "photos": [], "catLabel": "Maison / Casona"}, {"id": "fonico", "cat": "restaurant", "hood": "Roma", "fit80": true, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Large Mansion · Fácil 80", "score": "Design Icon", "name": "Fónico", "loc": "Salamanca 85, Roma Norte", "vibe": "Porfirian mansion + sculptural wood stairs", "spend": "Consumo mínimo / cierre privado", "contact": "+52 55 5511 0884 · @fonicomx", "pitch": "Casona porfiriana en la Roma Norte intervenida por FGP Atelier, famosa por su imponente escalera de caracol de madera, barra central iluminada y alta cocina mexicana.", "photos": [{"url": "https://vitepresenta.com/wp-content/uploads/2026/02/Fonico-Main-Stairs-scaled.jpg", "cap": "Escalera escultórica y salón principal"}, {"url": "https://foodandpleasure.com/wp-content/uploads/2022/02/rayocdmx.jpg", "cap": "Upstairs Bar & Glass Terrace"}], "catLabel": "Restaurante / Salón"}, {"id": "salonrios", "cat": "restaurant", "hood": "Cuauhtémoc", "fit80": true, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Fácil 80–120 de pie", "score": "Art Deco", "name": "Salón Ríos", "loc": "Río Lerma 218, Cuauhtémoc", "vibe": "Glamorous Art Deco cocktail salon", "spend": "Consumo mínimo a cotizar", "contact": "+52 55 5207 4929 · @salonrios", "pitch": "Art Deco cantina-meets-upscale cocktail salon in Cuauhtémoc—high ceilings, warm wood, classic cocktails, and lively Friday energy.", "photos": [{"url": "https://foodandpleasure.com/wp-content/uploads/2022/10/salon-rios-restaurantes-precopeo-cdmx.jpeg", "cap": "Main Art Deco Salon & Bar"}], "catLabel": "Restaurante / Salón"}, {"id": "maria138", "cat": "restaurant", "hood": "Sta. María la Ribera", "fit80": true, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Ideal para 80 (Patio)", "score": "6.80", "name": "María Ciento38", "loc": "Santa María la Ribera 138", "vibe": "Romantic Sicilian garden casona", "spend": "Cierre de patio a cotizar", "contact": "+52 55 7159 2039 (WA) · mariaciento38.com", "pitch": "19th-century Porfirian casona with a lush lemon-tree courtyard and Sicilian kitchen. Turnkey, warm hospitality for an 80-guest buyout.", "photos": [{"url": "https://mariaciento38.com/source-6ac5657569994eafa3d5e38a-57eeb39a797e3ead/img/pasillo-jardin.jpg", "cap": "Lush Garden Patio"}], "catLabel": "Restaurante / Salón"}, {"id": "blancocastelar", "cat": "restaurant", "hood": "Polanco", "fit80": true, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Bar Castelar: 100 de pie", "score": "Polanco", "name": "Blanco Castelar (Bar Castelar)", "loc": "Emilio Castelar 163, Polanco", "vibe": "Historic Casa Domit terrace over Parque Lincoln", "spend": "Consumo mínimo a cotizar", "contact": "blancocastelar.com · +52 55 5280 0851", "pitch": "Inside historic Casa Domit facing Parque Lincoln—Bar Castelar's outdoor terrace fits 100 standing with dramatic Polanco elegance.", "photos": [], "catLabel": "Restaurante / Salón"}, {"id": "ticuchi", "cat": "restaurant", "hood": "Polanco", "fit80": true, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Cave Bar + Patio ~80", "score": "Olvera", "name": "Ticuchi", "loc": "Petrarca 254, Polanco", "vibe": "Enrique Olvera's moody cave mezcaleria", "spend": "Consumo mínimo premium", "contact": "ticuchi.mx · +52 55 2589 4363", "pitch": "Enrique Olvera's dark, ultra-stylish cave bar & patio in the original Pujol space—ancestral mezcals, candlelit brutalism, and standout Oaxacan bites.", "photos": [], "catLabel": "Restaurante / Salón"}, {"id": "lagoalgo", "cat": "restaurant", "hood": "Chapultepec", "fit80": true, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Fácil 80–250 (Lakeside)", "score": "Design Icon", "name": "Lago / Algo", "loc": "Bosque de Chapultepec II Sección", "vibe": "1964 modernist glass pavilion + OMR art", "spend": "Consumo mínimo / cierre privado", "contact": "lago.com.mx · @lago_algo", "pitch": "Pabellón modernista de 1964 suspendido sobre el Lago de Chapultepec con exposiciones de arte de galería OMR y excelente barra/cocina.", "photos": [], "catLabel": "Restaurante / Salón"}, {"id": "lingling", "cat": "restaurant", "hood": "Cuauhtémoc", "fit80": true, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Fácil 80–200 (56th Floor)", "score": "Skyline", "name": "Ling Ling (Hakkasan Group)", "loc": "Reforma 509 Piso 56, Cuauhtémoc", "vibe": "56th-floor glamorous Asian lounge & terrace", "spend": "Premium F&B minimum", "contact": "lingling.mx · +52 55 8941 0560", "pitch": "56th floor of the Ritz-Carlton tower: double-height dramatic terrace, lush indoor trees, DJs, and high-glam Hakkasan cocktails & dim sum.", "photos": [], "catLabel": "Restaurante / Salón"}, {"id": "rosetta", "cat": "restaurant", "hood": "Roma", "fit80": true, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Full Mansion Buyout ~80", "score": "Michelin", "name": "Rosetta & Salón Rosetta", "loc": "Colima 166, Roma Norte", "vibe": "Michelin-starred 1910 botanical mansion", "spend": "Premium full buyout", "contact": "rosetta.com.mx · +52 55 5533 7804", "pitch": "Elena Reygadas' legendary Porfirian mansion filled with indoor greenery plus the intimate dim-lit Salón Rosetta cocktail bar on the 3rd floor.", "photos": [], "catLabel": "Restaurante / Salón"}, {"id": "taverna", "cat": "restaurant", "hood": "Juárez", "fit80": true, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Fácil 80–120 (Casona)", "score": "Hot", "name": "Taverna", "loc": "General Prim 34, Juárez", "vibe": "Candlelit ruined-chic Mediterranean casona", "spend": "Consumo mínimo / cierre privado", "contact": "@taverna.en.prim · +52 55 5546 0038", "pitch": "Justo al lado de Proyecto Público Prim: casona a la luz de las velas con muros texturizados, cocina mediterránea a la leña y gran carta de vinos y cocteles. Muy en la vibra de Casa Margarita.", "photos": [], "catLabel": "Restaurante / Salón"}, {"id": "maximo", "cat": "restaurant", "hood": "Roma", "fit80": true, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Fácil 80–120 (Industrial Chic)", "score": "50 Best", "name": "Máximo", "loc": "Álvaro Obregón 65 Bis, Roma Norte", "vibe": "Soaring skylight fine-dining hall", "spend": "Consumo mínimo premium", "contact": "maximobistrot.com.mx · +52 55 5264 4291", "pitch": "Eduardo García's flagship in a soaring, skylight-filled former warehouse with warm wood and world-class food & cocktails.", "photos": [], "catLabel": "Restaurante / Salón"}, {"id": "meroma", "cat": "restaurant", "hood": "Roma", "fit80": false, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Confirmar 80 (2 Levels + Bar)", "score": "Michelin", "name": "Meroma", "loc": "Colima 150, Roma Norte", "vibe": "Architectural concrete & warm wood", "spend": "Consumo mínimo / cierre privado", "contact": "meroma.mx · +52 55 5920 2654", "pitch": "Sleek two-story Roma Norte restaurant with a killer downstairs cocktail bar and upstairs skylight dining room.", "photos": [], "catLabel": "Restaurante / Salón"}, {"id": "sanangelinn", "cat": "restaurant", "hood": "San Ángel", "fit80": true, "vibeMatch": false, "turnkey": "Llave en mano", "fitText": "Fácil 80–250 (Colonial Gardens)", "score": "Icon", "name": "San Ángel Inn", "loc": "Diego Rivera 50, San Ángel", "vibe": "17th-century Carmelite monastery & gardens", "spend": "Turnkey F&B package", "contact": "sanangelinn.com · +52 55 5616 1402", "pitch": "Legendary 1692 hacienda & manicured gardens famous for silver-tray martinis—classic old-school Mexico City elegance.", "photos": [], "catLabel": "Restaurante / Salón"}, {"id": "entremar", "cat": "restaurant", "hood": "Polanco", "fit80": true, "vibeMatch": false, "turnkey": "Llave en mano", "fitText": "Fácil 80–120", "score": "Polanco", "name": "Entremar (Contramar Sister)", "loc": "Hegel 307, Polanco", "vibe": "Breezy iconic seafood & cocktails", "spend": "Consumo mínimo / cierre privado", "contact": "entremar.com.mx · +52 55 5203 2882", "pitch": "Gabriela Cámara's Polanco sister to Contramar—open at night (unlike Contramar!) with iconic tuna tostadas and crisp cocktails.", "photos": [], "catLabel": "Restaurante / Salón"}, {"id": "zeru", "cat": "restaurant", "hood": "Lomas", "fit80": true, "vibeMatch": true, "turnkey": "Llave en mano", "fitText": "Fácil 80–150 (Garden Terrace)", "score": "Lomas", "name": "Zeru Lomas", "loc": "Monte Everest 635, Lomas", "vibe": "Upscale Basque-Mediterranean terrace", "spend": "Consumo mínimo / cierre privado", "contact": "zerurestaurant.com · +52 55 5520 7909", "pitch": "Polished Lomas staple with a lush covered garden terrace, impeccable service, and serious wine & gin-tonic program.", "photos": [], "catLabel": "Restaurante / Salón"}, {"id": "capitalgrille", "cat": "restaurant", "hood": "Juárez", "fit80": true, "vibeMatch": false, "turnkey": "Llave en mano", "fitText": "150 de pie Terrace", "score": "Reforma", "name": "The Capital Grille Terrace", "loc": "Paseo de la Reforma 250, Juárez", "vibe": "Executive Reforma skyline terrace", "spend": "Consumo mínimo a cotizar", "contact": "thecapitalgrille.com.mx · +52 55 5207 8358", "pitch": "Polished private terrace directly on Reforma built for up to 150 standing cocktails (80 seated).", "photos": [], "catLabel": "Restaurante / Salón"}, {"id": "triver", "cat": "restaurant", "hood": "Juárez", "fit80": true, "vibeMatch": false, "turnkey": "Semi llave en mano", "fitText": "Up to 100 (Ángel Views)", "score": "Terrace", "name": "Triver Terrace", "loc": "Colonia Juárez (by the Ángel)", "vibe": "Modern panoramic Reforma terrace", "spend": "Custom venue + F&B", "contact": "triver.mx", "pitch": "Modern event terrace steps from the Ángel de la Independencia with built-in audio, lounge furniture, and 100-person cocktail capacity.", "photos": [], "catLabel": "Restaurante / Salón"}, {"id": "franzmayer", "cat": "museum", "hood": "Centro", "fit80": true, "vibeMatch": true, "turnkey": "Lienzo en blanco", "fitText": "Fácil 80–400 (Cloister)", "score": "Museum", "name": "Museo Franz Mayer (Claustro)", "loc": "Av. Hidalgo 45, Centro Histórico", "vibe": "16th-century arched cloister & fountain", "spend": "Renta institucional", "contact": "franzmayer.org.mx · +52 55 5518 2266", "pitch": "Claustro de piedra del siglo XVI de dos niveles con jardín y fuente central, a 5 minutos del Palacio Metropolitano.", "photos": [{"url": "https://franzmayer.org.mx/wp-content/uploads/2024/11/Museo-Franz-Mayer.jpg", "cap": "Claustro de piedra del siglo XVI"}], "catLabel": "Museo / Galería / Claustro"}, {"id": "regina", "cat": "museum", "hood": "Centro", "fit80": true, "vibeMatch": true, "turnkey": "Lienzo en blanco", "fitText": "Fácil 80–300 (Stone Cloister)", "score": "Historic", "name": "Ex Convento Regina", "loc": "Regina 7, Centro Histórico", "vibe": "1573 colonial convent + projection mapping", "spend": "Renta de espacio a cotizar", "contact": "exconventoregina.mx", "pitch": "Restored 1573 colonial cloister with dramatic stone arches and modern lighting/mapping capabilities.", "photos": [{"url": "https://exconventoregina.mx/wp-content/uploads/2026/10/atemporal8.jpg", "cap": "Claustro colonial iluminado"}, {"url": "https://exconventoregina.mx/wp-content/uploads/2026/01/12.AnaGuillo.0634_websize.jpg", "cap": "Montaje de evento nocturno"}], "catLabel": "Museo / Galería / Claustro"}, {"id": "rivas", "cat": "museum", "hood": "Sta. María la Ribera", "fit80": true, "vibeMatch": true, "turnkey": "Lienzo en blanco", "fitText": "Patios · Heritage Rules", "score": "1898 Icon", "name": "Museo Casa Rivas Mercado", "loc": "Héroes 45, Guerrero (by Sta. María)", "vibe": "1898 mansion of Ángel architect", "spend": "Renta cultural institucional", "contact": "casarivasmercado.com · +52 55 5526 2639", "pitch": "Restored 1898 eclectic mansion of Antonio Rivas Mercado (architect of the Ángel de la Independencia).", "photos": [{"url": "https://casarivasmercado.com/assets/images/casa/fachada-principal.jpg", "cap": "Fachada principal restaurada (1898)"}], "catLabel": "Museo / Galería / Claustro"}, {"id": "delrisco", "cat": "museum", "hood": "San Ángel", "fit80": true, "vibeMatch": true, "turnkey": "Lienzo en blanco", "fitText": "Fácil 80–150 (Baroque Patio)", "score": "San Ángel", "name": "Museo Casa del Risco", "loc": "Plaza San Jacinto 5, San Ángel", "vibe": "18th-c. patio with porcelain baroque fountain", "spend": "Patronato cultural rental", "contact": "museocasadelrisco.org.mx · +52 55 5616 2711", "pitch": "Famous for its monumental ultra-baroque porcelain-encrusted fountain in a private cobblestone San Ángel patio.", "photos": [{"url": "https://museocasadelrisco.org.mx/fuenterisco.jpg", "cap": "Fuente barroca de porcelana y patio"}], "catLabel": "Museo / Galería / Claustro"}, {"id": "casabola", "cat": "museum", "hood": "San Miguel Chap.", "fit80": true, "vibeMatch": true, "turnkey": "Lienzo en blanco", "fitText": "100–300 (Gardens & Patios)", "score": "Museum", "name": "Museo Casa de la Bola", "loc": "Av. Parque Lira 136, Tacubaya / SMC", "vibe": "16th-c. aristocratic hacienda & gardens", "spend": "Institutional rental", "contact": "museoshaghenbeck.mx · +52 55 5515 5582", "pitch": "European-style aristocratic estate surrounded by walled gardens, fountains, and 19th-century antiques—minutes from Condesa/Polanco.", "photos": [], "catLabel": "Museo / Galería / Claustro"}, {"id": "kaluz", "cat": "museum", "hood": "Centro", "fit80": true, "vibeMatch": true, "turnkey": "Semi llave en mano", "fitText": "Fácil 80–150 (Alameda Terrace)", "score": "Museum Roof", "name": "Museo Kaluz (Terrace)", "loc": "Av. Hidalgo 85, Centro Histórico", "vibe": "18th-c. museum rooftop over Alameda", "spend": "Museum event rental", "contact": "museokaluz.org · +52 55 5518 0230", "pitch": "Restored 18th-century museum with a stunning modern rooftop terrace overlooking Alameda Central and Torre Latinoamericana.", "photos": [], "catLabel": "Museo / Galería / Claustro"}, {"id": "kurimanzutto", "cat": "museum", "hood": "San Miguel Chap.", "fit80": true, "vibeMatch": true, "turnkey": "Lienzo en blanco", "fitText": "Fácil 80–250 (Art Gallery)", "score": "Art World", "name": "Kurimanzutto Gallery", "loc": "Gob. Rafael Rebollar 94, San Miguel Chapultepec", "vibe": "World-famous contemporary art gallery", "spend": "Private patron/gallery inquiry", "contact": "kurimanzutto.com · +52 55 5256 2408", "pitch": "Latin America's most prestigious contemporary art gallery (designed by Alberto Kalach)—massive timber-truss skylight space.", "photos": [], "catLabel": "Museo / Galería / Claustro"}, {"id": "omr", "cat": "museum", "hood": "Roma", "fit80": true, "vibeMatch": true, "turnkey": "Lienzo en blanco", "fitText": "Fácil 80–150 (Brutalist Gallery)", "score": "Art World", "name": "Galería OMR", "loc": "Córdoba 100, Roma Norte", "vibe": "Brutalist concrete gallery & rooftop", "spend": "Private gallery inquiry", "contact": "omr.art · +52 55 5207 1080", "pitch": "Literally across the street from Casa Margarita (Córdoba 100!): dramatic concrete contemporary art gallery with skylight courtyard.", "photos": [], "catLabel": "Museo / Galería / Claustro"}, {"id": "tamayo", "cat": "museum", "hood": "Polanco", "fit80": true, "vibeMatch": true, "turnkey": "Lienzo en blanco", "fitText": "Fácil 80–300 (Patio/Terrace)", "score": "Museum", "name": "Museo Tamayo", "loc": "Paseo de la Reforma 51, Chapultepec", "vibe": "Brutalist concrete art museum in park", "spend": "Museum patron rental", "contact": "museotamayo.org · +52 55 4122 8200", "pitch": "Iconic 1981 concrete architectural landmark by Teodoro González de León surrounded by Chapultepec forest.", "photos": [], "catLabel": "Museo / Galería / Claustro"}, {"id": "jumex", "cat": "museum", "hood": "Polanco", "fit80": true, "vibeMatch": true, "turnkey": "Lienzo en blanco", "fitText": "Fácil 80–300 (Plaza/Terrace)", "score": "Museum", "name": "Museo Jumex", "loc": "Miguel de Cervantes Saavedra 303, Polanco", "vibe": "David Chipperfield travertine museum", "spend": "Museum event rental", "contact": "fundacionjumex.org · +52 55 5395 2615", "pitch": "David Chipperfield's travertine-and-sawtooth-roof contemporary art museum in Nuevo Polanco.", "photos": [], "catLabel": "Museo / Galería / Claustro"}, {"id": "sanhipolito", "cat": "museum", "hood": "Centro", "fit80": true, "vibeMatch": false, "turnkey": "Lienzo en blanco", "fitText": "Fácil 80–300 (Stone Patio)", "score": "Historic", "name": "Ex Convento de San Hipólito", "loc": "Av. Hidalgo 107, Centro Histórico", "vibe": "Monumental colonial stone courtyard", "spend": "Renta de espacio a cotizar", "contact": "Centro Histórico event planners", "pitch": "Monumental colonial courtyard with central stone fountain and covered arched corridors.", "photos": [], "catLabel": "Museo / Galería / Claustro"}, {"id": "casinoespanol", "cat": "museum", "hood": "Centro", "fit80": true, "vibeMatch": false, "turnkey": "Semi llave en mano", "fitText": "Fácil 80–300 (Grand Salons)", "score": "Historic", "name": "Casino Español", "loc": "Isabel la Católica 29, Centro Histórico", "vibe": "1903 aristocratic ballroom & salons", "spend": "Custom venue + F&B", "contact": "casinoespanol.mx · +52 55 5521 8890", "pitch": "Opulent 1903 Spanish-colonial revival palace with soaring carved wood ceilings and stained glass.", "photos": [], "catLabel": "Museo / Galería / Claustro"}, {"id": "clubbanqueros", "cat": "museum", "hood": "Centro", "fit80": true, "vibeMatch": false, "turnkey": "Llave en mano", "fitText": "Fácil 80–250 (Cloister)", "score": "Exclusive", "name": "Club de Banqueros de México", "loc": "16 de Septiembre 27, Centro Histórico", "vibe": "16th-c. private bankers' cloister club", "spend": "Member / private event quote", "contact": "clubdebanqueros.com.mx · +52 55 5722 4200", "pitch": "Ultra-exclusive private club inside the historic 16th-century Colegio de Niñas with impeccable white-glove service.", "photos": [], "catLabel": "Museo / Galería / Claustro"}, {"id": "indianilla", "cat": "museum", "hood": "Doctores", "fit80": true, "vibeMatch": true, "turnkey": "Lienzo en blanco", "fitText": "Fácil 80–400 (Industrial)", "score": "Gallery", "name": "Estación Indianilla", "loc": "Claudio Bernard 111, Doctores (by Roma)", "vibe": "1900s tram station turned art gallery", "spend": "Renta de espacio a cotizar", "contact": "estacionindianilla.com.mx · +52 55 5761 9277", "pitch": "Industrial-chic former tram depot right next to Roma Norte—huge brick arches and contemporary sculpture halls.", "photos": [], "catLabel": "Museo / Galería / Claustro"}, {"id": "foroallende", "cat": "museum", "hood": "Centro", "fit80": true, "vibeMatch": true, "turnkey": "Semi llave en mano", "fitText": "Fácil 80–250 (AV Built-In)", "score": "Historic", "name": "Foro Allende 5", "loc": "Allende 5, Centro Histórico", "vibe": "19th-c. building with built-in modern AV", "spend": "Renta de espacio a cotizar", "contact": "Venueboard / Foro Allende 5", "pitch": "19th-century architectural shell upgraded with built-in lighting, sound, and screens—saves production cost.", "photos": [], "catLabel": "Museo / Galería / Claustro"}, {"id": "casadellago", "cat": "museum", "hood": "Chapultepec", "fit80": true, "vibeMatch": true, "turnkey": "Lienzo en blanco", "fitText": "Fácil 80–200 (Lakeside)", "score": "Porfirian", "name": "Casa del Lago (Chapultepec)", "loc": "Bosque de Chapultepec I Sección", "vibe": "1908 Porfirian lakeside pavilion", "spend": "UNAM institutional inquiry", "contact": "casadellago.unam.mx", "pitch": "1908 Porfirian mansion right on the edge of Chapultepec Lake—dreamy twilight setting.", "photos": [], "catLabel": "Museo / Galería / Claustro"}];
+
+let state = { votes: {}, notes: {}, history: [] };
+try {
+  const saved = JSON.parse(localStorage.getItem('cdmx_fiancee_queue_v1') || 'null');
+  if (saved && saved.votes) state = saved;
+} catch(e) {}
+
+let activeTab = 'queue';
+
+function persist() {
+  try { localStorage.setItem('cdmx_fiancee_queue_v1', JSON.stringify(state)); } catch(e) {}
+}
+
+function gImgUrl(name) { return 'https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(name + ' CDMX interior arquitectura'); }
+function tikTokUrl(name) { return 'https://www.tiktok.com/search?q=' + encodeURIComponent(name + ' CDMX'); }
+function igUrl(contact, name) {
+  const m = contact.match(/@([a-zA-Z0-9_.]+)/);
+  return m ? 'https://www.instagram.com/' + m[1] + '/' : 'https://www.google.com/search?q=' + encodeURIComponent(name + ' CDMX instagram');
+}
+
+function matchesFilters(v) {
+  const q = document.getElementById('searchBox').value.trim().toLowerCase();
+  const cat = document.getElementById('catSel').value;
+  const hood = document.getElementById('hoodSel').value;
+  const only80 = document.getElementById('only80').checked;
+  const onlyPhotos = document.getElementById('onlyPhotos').checked;
+  if (cat !== 'all' && v.cat !== cat) return false;
+  if (hood !== 'all' && v.hood !== hood) return false;
+  if (only80 && !v.fit80) return false;
+  if (onlyPhotos && v.photos.length === 0) return false;
+  if (q && !(v.name + ' ' + v.loc + ' ' + v.vibe + ' ' + v.pitch + ' ' + v.hood).toLowerCase().includes(q)) return false;
+  return true;
+}
+
+function vote(id, decision) {
+  const noteEl = document.getElementById('curNote');
+  if (noteEl && noteEl.dataset.id === id) {
+    const val = noteEl.value.trim();
+    if (val) state.notes[id] = val;
+  }
+  state.history.push({ id, prev: state.votes[id] || null });
+  if (decision === null) delete state.votes[id];
+  else state.votes[id] = decision;
+  persist();
+  render();
+}
+
+function undoLast() {
+  const last = state.history.pop();
+  if (!last) return;
+  if (last.prev === null) delete state.votes[last.id];
+  else state.votes[last.id] = last.prev;
+  persist();
+  render();
+  toast('Se deshizo la última acción');
+}
+
+function updateCounters() {
+  const filtered = VENUES.filter(matchesFilters);
+  const qCnt = filtered.filter(v => !state.votes[v.id]).length;
+  const aCnt = VENUES.filter(v => state.votes[v.id] === 'approve').length;
+  const mCnt = VENUES.filter(v => state.votes[v.id] === 'maybe').length;
+  const dCnt = VENUES.filter(v => state.votes[v.id] === 'deny').length;
+  document.getElementById('cQueue').textContent = qCnt;
+  document.getElementById('cApprove').textContent = aCnt;
+  document.getElementById('cMaybe').textContent = mCnt;
+  document.getElementById('cDeny').textContent = dCnt;
+  const done = aCnt + mCnt + dCnt;
+  document.getElementById('progFill').style.width = Math.round((done / VENUES.length) * 100) + '%';
+}
+
+function render() {
+  updateCounters();
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === activeTab));
+  document.getElementById('filterBar').style.display = activeTab === 'queue' ? 'flex' : 'none';
+
+  const main = document.getElementById('main');
+  if (activeTab === 'queue') renderQueue(main);
+  else if (activeTab === 'export') renderExport(main);
+  else renderBucket(main, activeTab);
+}
+
+function renderQueue(el) {
+  const queue = VENUES.filter(v => !state.votes[v.id] && matchesFilters(v));
+  if (!queue.length) {
+    const anyLeft = VENUES.filter(v => !state.votes[v.id]).length;
+    el.innerHTML = `<div class="export-box" style="text-align:center;padding:32px 18px;">
+      <div class="title" style="margin-bottom:8px;">¡Terminaste esta fila! 🎉</div>
+      <p class="sub" style="margin-bottom:16px;">${anyLeft > 0 ? `Todavía hay ${anyLeft} lugares más si quitas el filtro "Solo con fotos" o cambias de categoría.` : 'Ya revisaste los 100 lugares.'}</p>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+        <button class="tab t-export" onclick="activeTab='export';render()">📤 Revisar y enviar lista a asistente</button>
+        ${anyLeft > 0 ? `<button class="tab" onclick="document.getElementById('onlyPhotos').checked=false;document.getElementById('catSel').value='all';document.getElementById('hoodSel').value='all';render()">Ver los ${anyLeft} lugares restantes</button>` : ''}
+      </div>
+    </div>`;
+    return;
+  }
+
+  const v = queue[0];
+  const n = v.photos.length;
+  let mediaHtml = '';
+  if (n > 0) {
+    mediaHtml = `<div class="spread">` + v.photos.map((ph, i) => {
+      const cls = n === 1 ? 'pcard solo' : (n >= 3 && i === 0 ? 'pcard hero' : 'pcard');
+      return `<div class="${cls}" onclick="openLb('${ph.url}','${v.name.replace(/'/g,"\\'")} — ${ph.cap.replace(/'/g,"\\'")}')">
+        <img src="${ph.url}" alt="${v.name}" />
+        <span class="pcap">${ph.cap}</span>
+      </div>`;
+    }).join('') + `</div>`;
+  } else {
+    mediaHtml = `<div class="no-photo-box">
+      <p>Este lugar aún no tiene galería cargada aquí — abre sus fotos reales o videos en 1 clic:</p>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+        <a class="ext-btn" href="${gImgUrl(v.name)}" target="_blank">📸 Ver fotos en Google ↗</a>
+        <a class="ext-btn" href="${tikTokUrl(v.name)}" target="_blank">🎬 Ver videos en TikTok ↗</a>
+        <a class="ext-btn" href="${igUrl(v.contact, v.name)}" target="_blank">📱 Instagram ↗</a>
+      </div>
+    </div>`;
+  }
+
+  el.innerHTML = `
+    <div class="review-card">
+      <div class="rc-head">
+        <div>
+          <div class="rc-kicker">${v.catLabel} · ${v.hood} · Quedan ${queue.length} en esta fila</div>
+          <div class="rc-name">${v.name}</div>
+          <div class="rc-loc">${v.loc}</div>
+        </div>
+        <div class="rc-badges">
+          <span class="badge ${v.fit80 ? 'ok' : 'warn'}">${v.fitText}</span>
+          <span class="badge">${v.turnkey}</span>
+          ${v.vibeMatch ? '<span class="badge" style="color:var(--primary)">★ Vibra Margarita / Desconocido</span>' : ''}
+        </div>
+      </div>
+
+      ${mediaHtml}
+
+      <div class="rc-pitch">${v.pitch}</div>
+
+      <div class="rc-facts">
+        <div class="fact"><b>Vibra</b>${v.vibe}</div>
+        <div class="fact"><b>Estimado / Formato</b>${v.spend}</div>
+        <div class="fact"><b>Contacto</b>${v.contact}</div>
+      </div>
+
+      <div class="ext-links">
+        <a class="ext-btn" href="${gImgUrl(v.name)}" target="_blank">📸 Más fotos en Google ↗</a>
+        <a class="ext-btn" href="${tikTokUrl(v.name)}" target="_blank">🎬 Videos en TikTok ↗</a>
+        <a class="ext-btn" href="${igUrl(v.contact, v.name)}" target="_blank">📱 Instagram ↗</a>
+      </div>
+
+      <input class="note-input" id="curNote" data-id="${v.id}" value="${(state.notes[v.id] || '').replace(/"/g, '&quot;')}" placeholder="Nota opcional para la asistente (ej. preguntar si cierran desde las 7 pm, si tienen terraza techada...)" />
+
+      <div class="decision-row">
+        <button class="dbtn deny" onclick="vote('${v.id}','deny')">✕ Descartar</button>
+        <button class="dbtn maybe" onclick="vote('${v.id}','maybe')">? Tal vez</button>
+        <button class="dbtn approve" onclick="vote('${v.id}','approve')">✓ Aprobar</button>
+      </div>
+
+      <div class="queue-foot">
+        <span>Atajos: <b>A</b> Aprobar · <b>T</b> Tal vez · <b>D</b> Descartar · Clic en foto para agrandar</span>
+        ${state.history.length ? `<button class="link-btn" onclick="undoLast()">↩ Deshacer última</button>` : ''}
+      </div>
+    </div>`;
+}
+
+function renderBucket(el, bucket) {
+  const list = VENUES.filter(v => state.votes[v.id] === bucket);
+  const labels = { approve: 'Aprobados', maybe: 'Tal vez', deny: 'Descartados' };
+  if (!list.length) {
+    el.innerHTML = `<div class="export-box" style="text-align:center;padding:28px;">
+      <p class="sub">Todavía no hay lugares en <b>${labels[bucket]}</b>.</p>
+    </div>`;
+    return;
+  }
+  el.innerHTML = `<div class="list-grid">` + list.map(v => `
+    <div class="lcard">
+      ${v.photos.length ? `<img src="${v.photos[0].url}" alt="${v.name}" />` : ''}
+      <div class="lbody">
+        <div>
+          <div class="lname">${v.name}</div>
+          <div class="lsub">${v.loc} · ${v.fitText} · ${v.turnkey}</div>
+          <div class="lsub" style="margin-top:3px;">${v.contact}</div>
+          ${state.notes[v.id] ? `<div class="lnote" style="margin-top:6px;">Nota: ${state.notes[v.id]}</div>` : ''}
+        </div>
+        <div class="lactions">
+          ${bucket !== 'approve' ? `<button class="sbtn" onclick="vote('${v.id}','approve')">✓ Mover a Aprobados</button>` : ''}
+          ${bucket !== 'maybe' ? `<button class="sbtn" onclick="vote('${v.id}','maybe')">? Mover a Tal vez</button>` : ''}
+          ${bucket !== 'deny' ? `<button class="sbtn" onclick="vote('${v.id}','deny')">✕ Descartar</button>` : ''}
+          <button class="sbtn" onclick="vote('${v.id}',null)">↩ Regresar a fila</button>
+        </div>
+      </div>
+    </div>`).join('') + `</div>`;
+}
+
+function buildPayload() {
+  const mapV = v => ({
+    nombre: v.name,
+    colonia: v.hood,
+    direccion: v.loc,
+    categoria: v.catLabel,
+    formato: v.turnkey,
+    capacidad_80_de_pie: v.fitText,
+    vibra: v.vibe,
+    estimado: v.spend,
+    contacto: v.contact,
+    nota_cliente: state.notes[v.id] || ""
+  });
+  const aprobados = VENUES.filter(v => state.votes[v.id] === 'approve').map(mapV);
+  const tal_vez = VENUES.filter(v => state.votes[v.id] === 'maybe').map(mapV);
+  return {
+    generado_en: new Date().toISOString(),
+    evento: EVENT_INFO,
+    resumen: { total_aprobados: aprobados.length, total_tal_vez: tal_vez.length },
+    aprobados,
+    tal_vez
+  };
+}
+
+function buildTextSummary(payload) {
+  let t = `LISTA FINAL PARA COTIZAR — CÓCTEL VIERNES 18 DE JUNIO 2027\n`;
+  t += `Horario: 7:00 a 10:30 pm (flexibles) · ~80 personas · Barra libre estándar + bocadillos\n`;
+  t += `Nota: Cotizar como "reunión privada" (no mencionar boda).\n\n`;
+  t += `=== ✓ APROBADOS (${payload.aprobados.length}) ===\n`;
+  payload.aprobados.forEach((v, i) => {
+    t += `${i+1}. ${v.nombre} (${v.direccion})\n   Contacto: ${v.contacto} | Formato: ${v.formato} | ${v.capacidad_80_de_pie}`;
+    if (v.nota_cliente) t += `\n   Nota: ${v.nota_cliente}`;
+    t += `\n`;
+  });
+  if (payload.tal_vez.length) {
+    t += `\n=== ? TAL VEZ / RESPALDO (${payload.tal_vez.length}) ===\n`;
+    payload.tal_vez.forEach((v, i) => {
+      t += `${i+1}. ${v.nombre} (${v.direccion}) — ${v.contacto}\n`;
+    });
+  }
+  t += `\n=== PLANTILLA DE CORREO / WHATSAPP ===\n${EVENT_INFO.plantilla_correo}`;
+  return t;
+}
+
+function renderExport(el) {
+  const payload = buildPayload();
+  const jsonStr = JSON.stringify(payload, null, 2);
+  const txt = buildTextSummary(payload);
+  const waHref = 'https://wa.me/?text=' + encodeURIComponent(txt);
+  const mailHref = 'mailto:?subject=' + encodeURIComponent('Lista aprobada de lugares CDMX — Cóctel 18 junio 2027 (80 personas)') + '&body=' + encodeURIComponent(txt);
+
+  el.innerHTML = `
+    <div class="export-box">
+      <div class="title" style="font-size:20px;margin-bottom:4px;">Lista final para la asistente</div>
+      <p class="sub">Tienes <b>${payload.aprobados.length} aprobados</b> y <b>${payload.tal_vez.length} en tal vez</b>. Incluye todos los teléfonos, WhatsApps, correos, notas y la plantilla de mensaje lista para enviar.</p>
+
+      <div class="export-actions">
+        <a class="ebtn wa" href="${waHref}" target="_blank">💬 Enviar por WhatsApp</a>
+        <a class="ebtn mail" href="${mailHref}">✉️ Enviar por Correo</a>
+        <button class="ebtn json" onclick="downloadJSON()">⬇ Descargar JSON</button>
+        <button class="ebtn csv" onclick="downloadCSV()">📊 Descargar Excel / CSV</button>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <b style="font-size:12px;">Vista previa JSON (para asistente / automatización)</b>
+        <button class="sbtn" onclick="copyJSON()">Copiar JSON</button>
+      </div>
+      <pre class="json-pre" id="jsonPreview">${jsonStr.replace(/</g,'&lt;')}</pre>
+    </div>`;
+}
+
+function copyJSON() {
+  const str = JSON.stringify(buildPayload(), null, 2);
+  navigator.clipboard?.writeText(str).then(() => toast('JSON copiado al portapapeles')).catch(() => toast('Abre en Safari/Chrome para copiar'));
+}
+
+function downloadJSON() {
+  const blob = new Blob([JSON.stringify(buildPayload(), null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'lugares-aprobados-cdmx-18-jun-2027.json';
+  a.click();
+  toast('JSON descargado');
+}
+
+function downloadCSV() {
+  const p = buildPayload();
+  const rows = [['Estatus','Nombre','Colonia','Dirección','Categoría','Formato','Capacidad 80','Estimado','Contacto','Nota']];
+  const esc = s => '"' + String(s || '').replace(/"/g, '""') + '"';
+  p.aprobados.forEach(v => rows.push(['Aprobado',v.nombre,v.colonia,v.direccion,v.categoria,v.formato,v.capacidad_80_de_pie,v.estimado,v.contacto,v.nota_cliente]));
+  p.tal_vez.forEach(v => rows.push(['Tal vez',v.nombre,v.colonia,v.direccion,v.categoria,v.formato,v.capacidad_80_de_pie,v.estimado,v.contacto,v.nota_cliente]));
+  const csv = '\uFEFF' + rows.map(r => r.map(esc).join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'lugares-aprobados-cdmx-18-jun-2027.csv';
+  a.click();
+  toast('CSV descargado para Excel / Sheets');
+}
+
+function openLb(src, cap) {
+  document.getElementById('lb-img').src = src;
+  document.getElementById('lb-cap').textContent = cap;
+  document.getElementById('lb').classList.add('open');
+}
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 2200);
+}
+
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => { activeTab = t.dataset.tab; render(); });
+['searchBox','catSel','hoodSel','only80','onlyPhotos'].forEach(id => {
+  document.getElementById(id).addEventListener(id === 'searchBox' ? 'input' : 'change', render);
+});
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if (e.key === 'Escape') document.getElementById('lb').classList.remove('open');
+  if (activeTab !== 'queue') return;
+  const q = VENUES.filter(v => !state.votes[v.id] && matchesFilters(v));
+  if (!q.length) return;
+  const k = e.key.toLowerCase();
+  if (k === 'a') vote(q[0].id, 'approve');
+  else if (k === 't') vote(q[0].id, 'maybe');
+  else if (k === 'd') vote(q[0].id, 'deny');
+});
+
+render();
+</script>
+</body>
+</html>
